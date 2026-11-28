@@ -1,0 +1,33 @@
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=google.com;
+	s=kotare-regress; t=0; h=from:to:subject:date:message-id:mime-version:content-type;
+	bh=3yMOfMua+h4T4ko9hzVD6AqIZVaf+gZPq3SHzyhZqxA=;
+	b=F+ENHqV6P82u0/PSJEEFhekdYiZVxl6w0T8fkulGXpuVQdZvvbh1KuZPs8BWv87evHFDIOOLsb9hXkz5bRMbQmcoQZEvpq2p+bTemjuOBujuArTD6JfXCBb2T23q7ZArEd2vOCYJVJM92Vi00omT1XBwo02XoeYIDhW2ZkR9SrdQA0+3V3viqjKRbctuhnJE+W+3X+s3b3Uw9T470wDhyGCp8L4poy3fVg3abD5Vymv6U9zkCmkPnTrleVoqZboN+DmRGsl3uWZNzzazdWaTFoOtYtIsPI42esR1L9GhdpByCaEsht2TeUiBVi6NjPapVu4QunxSnI1fv8KshtcdFQ==
+MIME-Version: 1.0
+Date: Thu, 26 Nov 2026 15:59:59 -0800
+Message-ID: <8605149433115829979@google.com>
+Subject: Report domain: muffin-bay-driftwood.example.com Submitter: google.com Report-ID: 8605149433115829979
+From: noreply-dmarc-support@google.com
+To: louis.fog@boot-zeppelin-petticoat.example.com
+Content-Type: application/zip; 
+	name="google.com!muffin-bay-driftwood.example.com!1795651200!1795737599.zip"
+Content-Disposition: attachment; 
+	filename="google.com!muffin-bay-driftwood.example.com!1795651200!1795737599.zip"
+Content-Transfer-Encoding: base64
+
+UEsDBBQAAAAIAAdPe10iG7nvHwIAAMsFAABFAAAAZ29vZ2xlLmNvbSFtdWZmaW4t
+YmF5LWRyaWZ0d29vZC5leGFtcGxlLmNvbSExNzk1NjUxMjAwITE3OTU3Mzc1OTku
+eG1stVTLktsgELzvV7h8t7Bsy7ZSLJtTviA5qzCMZLISUIDW9t8HDHrE2ardSiUn
+QU/Pq2cQfrl27eINjBVKPi/zbL1cgGSKC9k8L398/7Y6Lhcv5AnXAPxE2St5Wixw
+4hNPx2i4BIMBrYyrOnCUU0cD5lFlmkrSDkijVNNCxlSH0QhGDnRUtEQqH6G9rXhH
+DVvZXodwX+dukZd8rs7QiinpKHOVkLUiZ+e0/YJQcs0mV0QRlfYCBm12+31x9JW/
+4x8DpzYEJ8f9ush35W67zfPiuCnLQ4nRZI503ypUhsomNeOhEzTC63Moi32Rb9Y+
+WUQGO0h+tx62h6L0IcM9BkO/RxuzzTXFWrWC3Srdn1phzzAWorw6knR9XQu5OlEv
+pBG1uyjFM7jSTg8qJmL0ovxVdMRgFA8JtLq+Y+EbIU0M/ATmMNIJsRNkB0wzR/LQ
+cDhESE40qWNT7zXgZWfKDL0YdRnVsqo3DCqhSV7ssmOWH3ZZvvdJR3xgMtVLRzYY
+xcMAp3TwRtvey8sHQ9BMWK2scGGFpZLgxZkhM17QRlNrPWGUKalQJ8Oo1azFh5x+
+nkNjWHCQTtTCP6DR7QyUg6lqo7pPzHHOTuH/CIpp786VAdu3bsrz0MNfbU56KyEw
+qf2zDLt6v8y0gdbPXRnS+I2m5rYCvimK3G/8aBkFm5f0z+uLA/q4PmPph7XNxvy/
+Spvtkn+DDwMM5PhSMJr+y78AUEsBAhQAFAAAAAgAB097XSIbue8fAgAAywUAAEUA
+AAAAAAAAAAAAAAAAAAAAAGdvb2dsZS5jb20hbXVmZmluLWJheS1kcmlmdHdvb2Qu
+ZXhhbXBsZS5jb20hMTc5NTY1MTIwMCExNzk1NzM3NTk5LnhtbFBLBQYAAAAAAQAB
+AHMAAACCAgAAAAA=
