@@ -1,0 +1,4 @@
+kotare/1	2026-11-28T12:00:00Z	report	1a00bf82d57fdad3	tlsrpt	reporter.example	p19	2026-11-26T00:00:00Z	2026-11-26T23:59:59Z	tlsrpt@reporter.example	-	-	-	-	-	-	3	none	-
+kotare/1	2026-11-28T12:00:00Z	tls	1a00bf82d57fdad3	tlsrpt	reporter.example	p19	2026-11-26T00:00:00Z	2026-11-26T23:59:59Z	sts	example.com	mx.example.com	10	0
+kotare/1	2026-11-28T12:00:00Z	tls	1a00bf82d57fdad3	tlsrpt	reporter.example	p19	2026-11-26T00:00:00Z	2026-11-26T23:59:59Z	tlsa	mail.example.com	mx1.example.com,*.example.com	20	0
+kotare/1	2026-11-28T12:00:00Z	tls	1a00bf82d57fdad3	tlsrpt	reporter.example	p19	2026-11-26T00:00:00Z	2026-11-26T23:59:59Z	no-policy-found	example.org	-	30	0

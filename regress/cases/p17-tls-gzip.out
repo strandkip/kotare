@@ -1,0 +1,2 @@
+kotare/1	2026-11-28T12:00:00Z	report	56c97a190018d7a3	tlsrpt	reporter.example	p17	2026-11-26T00:00:00Z	2026-11-26T23:59:59Z	tlsrpt@reporter.example	-	-	-	-	-	-	1	none	-
+kotare/1	2026-11-28T12:00:00Z	tls	56c97a190018d7a3	tlsrpt	reporter.example	p17	2026-11-26T00:00:00Z	2026-11-26T23:59:59Z	sts	example.com	mx.example.com	1200	0

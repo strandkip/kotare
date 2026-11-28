@@ -1,1 +1,1 @@
-kotare/1	2026-11-28T12:00:00Z	parsefail	0a30702e64df2ad6	unknown-format	not xml	339	<f13c@reporter.example>	dmarc@reporter.example	-
+kotare/1	2026-11-28T12:00:00Z	parsefail	0a30702e64df2ad6	unknown-format	not xml or json	339	<f13c@reporter.example>	dmarc@reporter.example	-

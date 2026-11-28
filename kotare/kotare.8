@@ -36,9 +36,15 @@ as an
 .Ic mda
 delivery action, once per report message.
 It reads one message on standard input, finds the DMARC aggregate
-reports in it, and turns them into lines of the
+reports (RFC 7489 and RFC 9990) and SMTP TLS reports (RFC 8460) in it,
+and turns them into lines of the
 .Sq kotare/1
 event log.
+A report part is XML if it starts with
+.Ql < ,
+and JSON, a TLS report, if it starts with
+.Ql { ,
+whether it came plain, gzipped or in a zip archive.
 .Pp
 In delivery mode, with neither
 .Fl n
@@ -120,6 +126,10 @@ as pass.
 The same, with DKIM not pass and SPF pass.
 .It own-spf
 The same, with SPF not pass and DKIM pass.
+.It tls-fail
+A TLS policy whose policy domain is one of the configured domains or
+under one, with failed sessions.
+The alert mail lists the failure details reported for it.
 .It parsefail
 A parse failure for any reason but no-report.
 .El
@@ -221,8 +231,17 @@ entry's domain and selector, and
 .Sq foreign
 otherwise.
 .Pp
-SMTP TLS reports are refused as
-.Sq unknown-format .
+A TLS report gives a
+.Sq report
+line, then for each policy a
+.Sq tls
+line with its successful and failed sessions, followed by a
+.Sq tlsfail
+line for each of its failure details.
+Its fields 11 to 16, which only DMARC reports have, are
+.Sq - .
+Times with an offset are converted to UTC, and fractions of a second
+are dropped.
 .Sh FILES
 .Bl -tag -width /usr/sbin/sendmail -compact
 .It Pa /etc/kotare.conf

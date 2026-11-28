@@ -1,0 +1,41 @@
+From: TLS Reporting <tlsrpt@reporter.example>
+To: reports@example.com
+Subject: Report Domain: example.com Submitter: reporter.example Report-ID: <f12t@reporter.example>
+Date: Sat, 28 Nov 2026 06:00:00 +0000
+Message-ID: <f12t@reporter.example>
+MIME-Version: 1.0
+TLS-Report-Domain: example.com
+TLS-Report-Submitter: reporter.example
+Content-Type: application/tlsrpt+json
+Content-Transfer-Encoding: 7bit
+
+{
+  "organization-name": "reporter.example",
+  "date-range": {
+    "start-datetime": "2026-11-26T00:00:00Z",
+    "end-datetime": "2026-11-26T23:59:59Z"
+  },
+  "contact-info": "tlsrpt@reporter.example",
+  "report-id": "f12",
+  "policies": [
+    {
+      "policy": {
+        "policy-type": "sts",
+        "policy-string": [
+          "version: STSv1",
+          "mode: enforce",
+          "max_age: 86400"
+        ],
+        "policy-domain": "example.com",
+        "mx-host": [
+          "mx.example.com"
+        ]
+      },
+      "summary": {
+        "total-successful-session-count": 1,
+        "total-failure-session-count": 0
+      }
+    }
+  ]
+}
+{}

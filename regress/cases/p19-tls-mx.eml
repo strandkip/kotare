@@ -1,0 +1,73 @@
+From: TLS Reporting <tlsrpt@reporter.example>
+To: reports@example.com
+Subject: Report Domain: example.com Submitter: reporter.example Report-ID: <p19@reporter.example>
+Date: Sat, 28 Nov 2026 06:00:00 +0000
+Message-ID: <p19@reporter.example>
+MIME-Version: 1.0
+TLS-Report-Domain: example.com
+TLS-Report-Submitter: reporter.example
+Content-Type: application/tlsrpt+json
+Content-Transfer-Encoding: 7bit
+
+{
+  "organization-name": "reporter.example",
+  "date-range": {
+    "start-datetime": "2026-11-26T00:00:00Z",
+    "end-datetime": "2026-11-26T23:59:59Z"
+  },
+  "contact-info": "tlsrpt@reporter.example",
+  "report-id": "p19",
+  "policies": [
+    {
+      "policy": {
+        "policy-type": "sts",
+        "policy-string": [
+          "version: STSv1",
+          "mode: enforce",
+          "max_age: 86400"
+        ],
+        "policy-domain": "example.com",
+        "mx-host": "MX.Example.COM"
+      },
+      "summary": {
+        "total-successful-session-count": 10,
+        "total-failure-session-count": 0
+      }
+    },
+    {
+      "policy": {
+        "policy-type": "tlsa",
+        "policy-string": [
+          "version: STSv1",
+          "mode: enforce",
+          "max_age: 86400"
+        ],
+        "policy-domain": "mail.example.com",
+        "mx-host": [
+          "mx1.example.com",
+          "*.example.com"
+        ]
+      },
+      "summary": {
+        "total-successful-session-count": 20,
+        "total-failure-session-count": 0
+      }
+    },
+    {
+      "policy": {
+        "policy-type": "no-policy-found",
+        "policy-string": [
+          "version: STSv1",
+          "mode: enforce",
+          "max_age: 86400"
+        ],
+        "policy-domain": "example.org",
+        "mx-host": []
+      },
+      "summary": {
+        "total-successful-session-count": 30,
+        "total-failure-session-count": 0
+      }
+    }
+  ]
+}

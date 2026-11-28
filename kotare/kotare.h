@@ -203,3 +203,10 @@ struct dmarc	*dmarc_new(struct fail *);
 int		 dmarc_feed(struct dmarc *, const char *, size_t);
 int		 dmarc_end(struct dmarc *, struct results *);
 void		 dmarc_free(struct dmarc *);
+
+/* tlsrpt.c */
+struct tlsrpt;
+struct tlsrpt	*tlsrpt_new(struct fail *);
+int		 tlsrpt_feed(struct tlsrpt *, const char *, size_t);
+int		 tlsrpt_end(struct tlsrpt *, struct results *);
+void		 tlsrpt_free(struct tlsrpt *);

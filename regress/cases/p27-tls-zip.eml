@@ -1,0 +1,36 @@
+From: TLS Reporting <tlsrpt@reporter.example>
+To: reports@example.com
+Subject: Report Domain: example.com Submitter: reporter.example Report-ID: <p27@reporter.example>
+Date: Sat, 28 Nov 2026 06:00:00 +0000
+Message-ID: <p27@reporter.example>
+MIME-Version: 1.0
+TLS-Report-Domain: example.com
+TLS-Report-Submitter: reporter.example
+Content-Type: multipart/report; report-type="tlsrpt"; boundary="tlsrpt-b"
+
+--tlsrpt-b
+Content-Type: text/plain; charset=us-ascii
+
+This is an aggregate TLS report from reporter.example.
+
+--tlsrpt-b
+Content-Type: application/zip
+Content-Disposition: attachment; filename="p27.zip"
+Content-Transfer-Encoding: base64
+
+UEsDBBQAAAAAAAAwfF36WmYzhgIAAIYCAAAIAAAAcDI3Lmpzb257CiAgIm9yZ2FuaXphdGlvbi1u
+YW1lIjogInJlcG9ydGVyLmV4YW1wbGUiLAogICJkYXRlLXJhbmdlIjogewogICAgInN0YXJ0LWRh
+dGV0aW1lIjogIjIwMjYtMTEtMjZUMDA6MDA6MDBaIiwKICAgICJlbmQtZGF0ZXRpbWUiOiAiMjAy
+Ni0xMS0yNlQyMzo1OTo1OVoiCiAgfSwKICAiY29udGFjdC1pbmZvIjogInRsc3JwdEByZXBvcnRl
+ci5leGFtcGxlIiwKICAicmVwb3J0LWlkIjogInAyNyIsCiAgInBvbGljaWVzIjogWwogICAgewog
+ICAgICAicG9saWN5IjogewogICAgICAgICJwb2xpY3ktdHlwZSI6ICJzdHMiLAogICAgICAgICJw
+b2xpY3ktc3RyaW5nIjogWwogICAgICAgICAgInZlcnNpb246IFNUU3YxIiwKICAgICAgICAgICJt
+b2RlOiBlbmZvcmNlIiwKICAgICAgICAgICJtYXhfYWdlOiA4NjQwMCIKICAgICAgICBdLAogICAg
+ICAgICJwb2xpY3ktZG9tYWluIjogImV4YW1wbGUuY29tIiwKICAgICAgICAibXgtaG9zdCI6IFsK
+ICAgICAgICAgICJteC5leGFtcGxlLmNvbSIKICAgICAgICBdCiAgICAgIH0sCiAgICAgICJzdW1t
+YXJ5IjogewogICAgICAgICJ0b3RhbC1zdWNjZXNzZnVsLXNlc3Npb24tY291bnQiOiAzLAogICAg
+ICAgICJ0b3RhbC1mYWlsdXJlLXNlc3Npb24tY291bnQiOiAwCiAgICAgIH0KICAgIH0KICBdCn0K
+UEsBAhQDFAAAAAAAADB8XfpaZjOGAgAAhgIAAAgAAAAAAAAAAAAAAIABAAAAAHAyNy5qc29uUEsF
+BgAAAAABAAEANgAAAKwCAAAAAA==
+
+--tlsrpt-b--

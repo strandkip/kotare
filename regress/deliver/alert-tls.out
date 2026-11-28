@@ -1,0 +1,26 @@
+== exit 0
+== stderr
+== log
+kotare/1	2026-11-28T12:00:00Z	report	c52732b79bf71d75	tlsrpt	reporter.example	a13	2026-11-26T00:00:00Z	2026-11-26T23:59:59Z	tlsrpt@reporter.example	-	-	-	-	-	-	4	pass	reporter.example
+kotare/1	2026-11-28T12:00:00Z	tls	c52732b79bf71d75	tlsrpt	reporter.example	a13	2026-11-26T00:00:00Z	2026-11-26T23:59:59Z	sts	example.com	mx.example.com	120	3
+kotare/1	2026-11-28T12:00:00Z	tlsfail	c52732b79bf71d75	tlsrpt	reporter.example	a13	2026-11-26T00:00:00Z	2026-11-26T23:59:59Z	example.com	certificate-expired	198.51.100.9	mx.example.com	192.0.2.25	2
+kotare/1	2026-11-28T12:00:00Z	tlsfail	c52732b79bf71d75	tlsrpt	reporter.example	a13	2026-11-26T00:00:00Z	2026-11-26T23:59:59Z	example.com	sts-webpki-invalid	198.51.100.9	mx.example.com	192.0.2.26	1
+kotare/1	2026-11-28T12:00:00Z	tls	c52732b79bf71d75	tlsrpt	reporter.example	a13	2026-11-26T00:00:00Z	2026-11-26T23:59:59Z	sts	example.org	mx.example.com	50	9
+kotare/1	2026-11-28T12:00:00Z	alert	c52732b79bf71d75	tls-fail	postmaster@example.com	tls-fail in reporter.example report a13
+== mail.1
+args: -oi -- postmaster@example.com
+To: postmaster@example.com
+Subject: kotare: tls-fail in reporter.example report a13
+Auto-Submitted: auto-generated
+Content-Type: text/plain; charset=us-ascii
+
+Rule:        tls-fail
+Report:      reporter.example a13
+Period:      2026-11-26T00:00:00Z to 2026-11-26T23:59:59Z
+Policy:      sts for example.com
+MX hosts:    mx.example.com
+Sessions:    120 successful, 3 failed
+Failure:     certificate-expired, 2 sessions, from 198.51.100.9 to mx.example.com (192.0.2.25)
+Failure:     sts-webpki-invalid, 1 session, from 198.51.100.9 to mx.example.com (192.0.2.26)
+== quarantine
+== ping

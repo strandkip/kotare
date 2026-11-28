@@ -1,0 +1,28 @@
+From: TLS Reporting <tlsrpt@reporter.example>
+To: reports@example.com
+Subject: Report Domain: example.com Submitter: reporter.example Report-ID: <p17@reporter.example>
+Date: Sat, 28 Nov 2026 06:00:00 +0000
+Message-ID: <p17@reporter.example>
+MIME-Version: 1.0
+TLS-Report-Domain: example.com
+TLS-Report-Submitter: reporter.example
+Content-Type: multipart/report; report-type="tlsrpt"; boundary="tlsrpt-b"
+
+--tlsrpt-b
+Content-Type: text/plain; charset=us-ascii
+
+This is an aggregate TLS report from reporter.example.
+
+--tlsrpt-b
+Content-Type: application/tlsrpt+gzip
+Content-Disposition: attachment; filename="reporter.example!example.com!1795651200!1795737599!p17.json.gz"
+Content-Transfer-Encoding: base64
+
+H4sIAAAAAAAC/3VSy27DIBC8+yssziHCbps2PvUfklOqqFrhjYtkwIJ15DTKvxf8SC2nlRCgmdmd
+WcQ1SVNmXQVGfQMpa7gBjaxImcPGOkK3xg50UyNbRWkJhNyBqaLmGpCAeQJHPDKkhtpc5BueZTzf
+7IUo+nXo64MaTfmfNn8qXrZhHViQ3no/aQ2BJK7MyUY11d419P53uAHlqozKJnsd0MbWSir0Afzo
+IwyxJ+ZyH2SGcbo0fTpPfgw+Zz05Zap7w5E8o/PhBYt0t9+ds1lZ4LQtsUgxTOEkLijoPqEK7Nvm
+WQh2p46PvqXVoEzMNc69llbP8+mOf1lPy2S6W88Lfi3G221qwXyrNbjFm5AlqLlvpUTvT224hjP+
+FWlbE82yXIjVUn8CVbcOH8RiMk2m/Zjckh+d0DPPiQIAAA==
+
+--tlsrpt-b--

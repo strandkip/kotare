@@ -285,6 +285,7 @@ validate(struct buf *got, const char **verdict)
 	    "permerror", "none", NULL };
 	const char	*p = got->p, *end = got->p + got->len, *eol, *f;
 	unsigned long	 want = 0;
+	int		 tls = 0;
 	size_t		 i, n, v;
 
 	/* First the verdict, which is taken off. */
@@ -308,13 +309,27 @@ validate(struct buf *got, const char **verdict)
 		for (i = 0; p + i < eol; i++)
 			if (p[i] != '\t' && (p[i] < ' ' || p[i] > '~'))
 				return -1;
-		if (want > 0) {
+		if (want > 0 && !tls) {
 			if (eol - p < 7 || memcmp(p, "record\t", 7) != 0 ||
 			    count_tabs(p, eol - p) != 15)
 				return -1;
 			want--;
+		} else if (want > 0) {
+			if (!(eol - p >= 4 && memcmp(p, "tls\t", 4) == 0 &&
+			    count_tabs(p, eol - p) == 10) &&
+			    !(eol - p >= 8 && memcmp(p, "tlsfail\t", 8) == 0 &&
+			    count_tabs(p, eol - p) == 11))
+				return -1;
+			want--;
 		} else if (eol - p >= 7 && memcmp(p, "report\t", 7) == 0) {
 			if (count_tabs(p, eol - p) != 15)
+				return -1;
+			if (eol - p >= 14 && memcmp(p + 7, "dmarc\t", 6) == 0)
+				tls = 0;
+			else if (eol - p >= 15 &&
+			    memcmp(p + 7, "tlsrpt\t", 7) == 0)
+				tls = 1;
+			else
 				return -1;
 			for (f = p, i = 0; i < 13; i++)
 				f = memchr(f, '\t', eol - f) + 1;
@@ -573,6 +588,10 @@ assemble(struct message *m, const char *now, const struct buf *got,
 		if (tab - p == 6 && memcmp(p, "record", 6) == 0) {
 			field_adds(&line, classify(tab + 1, eol - tab - 1));
 			emit(out, line.p, line.len, 18, 19);
+			continue;
+		}
+		if (tab - p == 3 && memcmp(p, "tls", 3) == 0) {
+			emit(out, line.p, line.len, 12, 0);
 			continue;
 		}
 		if (tab - p == 9 && memcmp(p, "parsefail", 9) == 0) {

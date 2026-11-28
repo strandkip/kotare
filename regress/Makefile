@@ -28,7 +28,7 @@ LIBS =		-lexpat -lz -lcrypto
 SRCS =		../kotare/alert.c ../kotare/buf.c ../kotare/deliver.c \
 		../kotare/dkim.c ../kotare/dmarc.c ../kotare/header.c \
 		../kotare/keys.c ../kotare/kotare.c ../kotare/log.c \
-		../kotare/mime.c ../kotare/unpack.c
+		../kotare/mime.c ../kotare/tlsrpt.c ../kotare/unpack.c
 KEYS =		keys/kotare-regress.txt
 CONF =		kotare.conf
 

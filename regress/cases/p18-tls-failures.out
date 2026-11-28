@@ -1,0 +1,5 @@
+kotare/1	2026-11-28T12:00:00Z	report	d9873f691d567845	tlsrpt	reporter.example	p18	2026-11-26T00:00:00Z	2026-11-26T23:59:59Z	tlsrpt@reporter.example	-	-	-	-	-	-	4	none	-
+kotare/1	2026-11-28T12:00:00Z	tls	d9873f691d567845	tlsrpt	reporter.example	p18	2026-11-26T00:00:00Z	2026-11-26T23:59:59Z	sts	example.com	mx.example.com	900	7
+kotare/1	2026-11-28T12:00:00Z	tlsfail	d9873f691d567845	tlsrpt	reporter.example	p18	2026-11-26T00:00:00Z	2026-11-26T23:59:59Z	example.com	certificate-expired	198.51.100.9	mx.example.com	192.0.2.25	5
+kotare/1	2026-11-28T12:00:00Z	tlsfail	d9873f691d567845	tlsrpt	reporter.example	p18	2026-11-26T00:00:00Z	2026-11-26T23:59:59Z	example.com	starttls-not-supported	2001:db8::9	mx.example.com	2001:db8:25::1	1
+kotare/1	2026-11-28T12:00:00Z	tlsfail	d9873f691d567845	tlsrpt	reporter.example	p18	2026-11-26T00:00:00Z	2026-11-26T23:59:59Z	example.com	validation-failure	-	-	-	1
