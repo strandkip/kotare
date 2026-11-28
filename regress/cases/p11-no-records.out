@@ -1,0 +1,1 @@
+kotare/1	2026-11-28T12:00:00Z	report	8b6ace801a797aa4	dmarc	reporter.example	regress-1	2026-11-26T00:00:00Z	2026-11-26T23:59:59Z	dmarc@reporter.example	example.com	reject	quarantine	none	r	s	0	-	-

@@ -14,22 +14,473 @@
  * OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
  */
 
+#include <sys/resource.h>
+#include <sys/types.h>
+#include <sys/wait.h>
+
+#include <err.h>
+#include <errno.h>
+#include <poll.h>
+#include <signal.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include <sysexits.h>
+#include <time.h>
 #include <unistd.h>
 
-/*
- * Placeholder until the parser exists.  It defers every message with
- * EX_TEMPFAIL, so a premature deployment leaves reports queued in
- * smtpd(8) rather than bouncing them.
- */
-int
-main(void)
+#include <openssl/sha.h>
+
+#include "kotare.h"
+
+#define PARSER_TIMEOUT	30	/* seconds of real time for the child */
+#define PARSER_CPU	30	/* seconds of CPU */
+#define CHILD_OUT_MAX	(256UL * 1024 * 1024)
+
+struct message {
+	char		*p;		/* at most LIMIT_MESSAGE bytes */
+	size_t		 len;
+	unsigned long long size;	/* bytes read in all */
+	char		 copy[17];	/* copy identifier */
+	struct buf	 msgid;
+	struct buf	 from;
+};
+
+static void
+usage(void)
 {
+	fprintf(stderr, "usage: kotare -t [-T time]\n");
+	exit(EX_TEMPFAIL);
+}
+
+/* Read standard input to the end, keeping at most LIMIT_MESSAGE bytes. */
+static void
+read_message(struct message *m)
+{
+	struct buf	b = { 0 };
+	char		chunk[65536];
+	ssize_t		n;
+
+	for (;;) {
+		if ((n = read(STDIN_FILENO, chunk, sizeof(chunk))) == -1) {
+			if (errno == EINTR)
+				continue;
+			err(EX_TEMPFAIL, "read");
+		}
+		if (n == 0)
+			break;
+		m->size += n;
+		if (b.len < LIMIT_MESSAGE)
+			buf_add(&b, chunk, (size_t)n < LIMIT_MESSAGE - b.len ?
+			    (size_t)n : LIMIT_MESSAGE - b.len);
+	}
+	m->p = b.p;
+	m->len = b.len;
+}
+
+/*
+ * The copy identifier is the first 16 hex digits of the SHA-256 of
+ * the Message-ID field body, or of the whole message if it has none.
+ * The Message-ID and From fields are found here too, for parsefail and
+ * rejected lines; that is the only reading of the message the parent
+ * does.
+ */
+static void
+identify(struct message *m)
+{
+	unsigned char	 md[SHA256_DIGEST_LENGTH];
+	size_t		 hl, body, i;
+	char		*lt, *gt;
+
+	hl = header_end(m->p, m->len, &body);
+	if (header_get(m->p, hl, "Message-ID", &m->msgid))
+		SHA256((unsigned char *)m->msgid.p, m->msgid.len, md);
+	else
+		SHA256((unsigned char *)m->p, m->len, md);
+	for (i = 0; i < 8; i++)
+		snprintf(m->copy + 2 * i, 3, "%02x", md[i]);
+
+	if (header_get(m->p, hl, "From", &m->from)) {
+		buf_addc(&m->from, '\0');
+		lt = strrchr(m->from.p, '<');
+		if (lt != NULL && (gt = strchr(lt, '>')) != NULL) {
+			memmove(m->from.p, lt + 1, gt - lt - 1);
+			m->from.len = gt - lt - 1;
+		} else
+			m->from.len--;
+	}
+}
+
+static void
+write_all(int fd, const char *p, size_t n)
+{
+	ssize_t	w;
+
+	while (n > 0) {
+		if ((w = write(fd, p, n)) == -1) {
+			if (errno == EINTR)
+				continue;
+			_exit(1);
+		}
+		p += w;
+		n -= w;
+	}
+}
+
+static void
+child(struct message *m, int fd)
+{
+	struct results	r = { 0 };
+	struct rlimit	rl;
+
+	rl.rlim_cur = rl.rlim_max = PARSER_CPU;
+	if (setrlimit(RLIMIT_CPU, &rl) == -1)
+		_exit(1);
+	rl.rlim_cur = rl.rlim_max = 4 * LIMIT_PART + 4 * LIMIT_MESSAGE;
+	if (setrlimit(RLIMIT_DATA, &rl) == -1)
+		_exit(1);
 #ifdef __OpenBSD__
 	if (pledge("stdio", NULL) == -1)
-		return EX_TEMPFAIL;
+		_exit(1);
 #endif
-	fprintf(stderr, "kotare: not yet implemented\n");
-	return EX_TEMPFAIL;
+	mime_parse(m->p, m->len, &r);
+	write_all(fd, r.out.p, r.out.len);
+	write_all(fd, r.fails.p, r.fails.len);
+	_exit(0);
+}
+
+/*
+ * Run the parser child over the message and collect what it writes.
+ * Returns -1 and sets *why if it died or ran out of time.
+ */
+static int
+run_child(struct message *m, struct buf *got, const char **why)
+{
+	struct pollfd	 pfd;
+	char		 chunk[65536];
+	time_t		 deadline;
+	ssize_t		 n;
+	pid_t		 pid;
+	int		 fds[2], status, left, timedout = 0, toobig = 0;
+
+	if (pipe(fds) == -1)
+		err(EX_TEMPFAIL, "pipe");
+	if ((pid = fork()) == -1)
+		err(EX_TEMPFAIL, "fork");
+	if (pid == 0) {
+		close(fds[0]);
+		child(m, fds[1]);
+	}
+	close(fds[1]);
+	deadline = time(NULL) + PARSER_TIMEOUT;
+	pfd.fd = fds[0];
+	pfd.events = POLLIN;
+	for (;;) {
+		left = deadline - time(NULL);
+		if (left <= 0) {
+			timedout = 1;
+			break;
+		}
+		if (poll(&pfd, 1, left * 1000) == -1) {
+			if (errno == EINTR)
+				continue;
+			err(EX_TEMPFAIL, "poll");
+		}
+		if (pfd.revents == 0)
+			continue;
+		if ((n = read(fds[0], chunk, sizeof(chunk))) == -1) {
+			if (errno == EINTR)
+				continue;
+			err(EX_TEMPFAIL, "read");
+		}
+		if (n == 0)
+			break;
+		if (got->len + n > CHILD_OUT_MAX) {
+			toobig = 1;
+			break;
+		}
+		buf_add(got, chunk, n);
+	}
+	close(fds[0]);
+	if (timedout || toobig)
+		kill(pid, SIGKILL);
+	while (waitpid(pid, &status, 0) == -1)
+		if (errno != EINTR)
+			err(EX_TEMPFAIL, "waitpid");
+	if (timedout) {
+		*why = "parser-timeout";
+		return -1;
+	}
+	if (toobig || !WIFEXITED(status) || WEXITSTATUS(status) != 0) {
+		*why = "parser-died";
+		return -1;
+	}
+	return 0;
+}
+
+static int
+count_tabs(const char *p, size_t n)
+{
+	size_t	i;
+	int	t = 0;
+
+	for (i = 0; i < n; i++)
+		if (p[i] == '\t')
+			t++;
+	return t;
+}
+
+/*
+ * Check the child's output: known line types with the right number
+ * of fields, printable ASCII only, and each report followed by as
+ * many records as it says.
+ */
+static int
+validate(const struct buf *got)
+{
+	const char	*p = got->p, *end = got->p + got->len, *eol, *f;
+	unsigned long	 want = 0;
+	size_t		 i;
+
+	for (; p < end; p = eol + 1) {
+		if ((eol = memchr(p, '\n', end - p)) == NULL)
+			return -1;
+		for (i = 0; p + i < eol; i++)
+			if (p[i] != '\t' && (p[i] < ' ' || p[i] > '~'))
+				return -1;
+		if (want > 0) {
+			if (eol - p < 7 || memcmp(p, "record\t", 7) != 0 ||
+			    count_tabs(p, eol - p) != 15)
+				return -1;
+			want--;
+		} else if (eol - p >= 7 && memcmp(p, "report\t", 7) == 0) {
+			if (count_tabs(p, eol - p) != 15)
+				return -1;
+			for (f = p, i = 0; i < 13; i++)
+				f = memchr(f, '\t', eol - f) + 1;
+			want = strtoul(f, NULL, 10);
+		} else if (eol - p >= 10 && memcmp(p, "parsefail\t", 10) == 0) {
+			if (count_tabs(p, eol - p) != 2)
+				return -1;
+		} else
+			return -1;
+	}
+	return want == 0 ? 0 : -1;
+}
+
+/* Length of the vis(3) sequence starting at p, which has n bytes. */
+static size_t
+token_len(const char *p, size_t n)
+{
+	size_t	i;
+
+	if (p[0] != '\\' || n < 2)
+		return 1;
+	if (p[1] < '0' || p[1] > '7')
+		return 2;
+	for (i = 1; i < 4 && i < n && p[i] >= '0' && p[i] <= '7'; i++)
+		;
+	return i;
+}
+
+/* Cut an encoded field to at most cap bytes, ending in "...". */
+static size_t
+cut(const char *p, size_t n, size_t cap)
+{
+	size_t	i = 0, t;
+
+	if (n <= cap)
+		return n;
+	if (cap < 3)
+		return 0;
+	while (i < n && i + (t = token_len(p + i, n - i)) <= cap - 3)
+		i += t;
+	return i;
+}
+
+#define MAXF	32
+
+/*
+ * Write one finished line to out, applying the length caps: no field
+ * over FIELD_MAX, no line over LINE_MAX_K.  If a line is still too
+ * long, the list fields are cut first, then the longest of the rest.
+ * Fields are numbered from 1, the kotare/1 field.
+ */
+static void
+emit(struct buf *out, const char *line, size_t n, int list1, int list2)
+{
+	const char	*f[MAXF];
+	size_t		 len[MAXF], keep[MAXF], total, over, cur, i, big;
+	size_t		 nf = 0;
+	const char	*p = line, *end = line + n, *tab;
+	int		 pass;
+
+	while (nf < MAXF) {
+		tab = memchr(p, '\t', end - p);
+		f[nf] = p;
+		len[nf] = (tab == NULL ? end : tab) - p;
+		nf++;
+		if (tab == NULL)
+			break;
+		p = tab + 1;
+	}
+	total = nf;		/* the tabs and the newline */
+	for (i = 0; i < nf; i++) {
+		keep[i] = cut(f[i], len[i], FIELD_MAX);
+		total += keep[i] + (keep[i] < len[i] ? 3 : 0);
+	}
+	for (pass = 0; total > LINE_MAX_K && pass < 2;) {
+		big = nf;
+		for (i = 4; i < nf; i++) {
+			if (pass == 0 && (int)i + 1 != list1 &&
+			    (int)i + 1 != list2)
+				continue;
+			if (keep[i] > 0 && (big == nf || keep[i] > keep[big]))
+				big = i;
+		}
+		if (big == nf) {
+			pass++;
+			continue;
+		}
+		over = total - LINE_MAX_K;
+		cur = keep[big] + (keep[big] < len[big] ? 3 : 0);
+		total -= cur;
+		keep[big] = cut(f[big], len[big],
+		    cur > over + 3 ? cur - over : 3);
+		total += keep[big] + 3;
+	}
+	for (i = 0; i < nf; i++) {
+		if (i > 0)
+			buf_addc(out, '\t');
+		buf_add(out, f[i], keep[i]);
+		if (keep[i] < len[i])
+			buf_adds(out, "...");
+	}
+	buf_addc(out, '\n');
+}
+
+static int
+iso_time(const char *s, char *out, size_t osz)
+{
+	struct tm	tm;
+	time_t		t;
+
+	memset(&tm, 0, sizeof(tm));
+	if (s == NULL) {
+		t = time(NULL);
+		gmtime_r(&t, &tm);
+	} else {
+		if (strlen(s) != 20 || sscanf(s, "%4d-%2d-%2dT%2d:%2d:%2dZ",
+		    &tm.tm_year, &tm.tm_mon, &tm.tm_mday, &tm.tm_hour,
+		    &tm.tm_min, &tm.tm_sec) != 6)
+			return -1;
+		tm.tm_year -= 1900;
+		tm.tm_mon--;
+		if ((t = timegm(&tm)) == -1 || gmtime_r(&t, &tm) == NULL)
+			return -1;
+	}
+	strftime(out, osz, "%Y-%m-%dT%H:%M:%SZ", &tm);
+	if (s != NULL && strcmp(out, s) != 0)
+		return -1;
+	return 0;
+}
+
+/* Turn the child's lines into kotare/1 lines. */
+static int
+assemble(struct message *m, const char *now, const struct buf *got,
+    struct buf *out)
+{
+	struct buf	 line = { 0 };
+	const char	*p, *end = got->p + got->len, *eol, *tab;
+	char		 size[24];
+	int		 fails = 0;
+
+	snprintf(size, sizeof(size), "%llu", m->size);
+	for (p = got->p; p != NULL && p < end; p = eol + 1) {
+		eol = memchr(p, '\n', end - p);
+		tab = memchr(p, '\t', eol - p);
+		line.len = 0;
+		buf_adds(&line, "kotare/1\t");
+		buf_adds(&line, now);
+		buf_addc(&line, '\t');
+		buf_add(&line, p, tab - p);
+		buf_addc(&line, '\t');
+		buf_adds(&line, m->copy);
+		buf_add(&line, tab, eol - tab);
+		if (tab - p == 6 && memcmp(p, "record", 6) == 0) {
+			/* Class needs kotare.conf(5), from phase 3. */
+			field_adds(&line, NULL);
+			emit(out, line.p, line.len, 18, 19);
+			continue;
+		}
+		if (tab - p == 9 && memcmp(p, "parsefail", 9) == 0) {
+			field_adds(&line, size);
+			field_add(&line, m->msgid.p, m->msgid.len);
+			field_add(&line, m->from.p, m->from.len);
+			field_adds(&line, NULL);	/* quarantine file */
+			fails++;
+		}
+		emit(out, line.p, line.len, 0, 0);
+	}
+	buf_free(&line);
+	return fails;
+}
+
+int
+main(int argc, char *argv[])
+{
+	struct message	 m = { 0 };
+	struct buf	 got = { 0 }, out = { 0 };
+	const char	*when = NULL, *why = NULL;
+	char		 now[32], line[64];
+	int		 ch, tflag = 0, fails;
+
+	while ((ch = getopt(argc, argv, "tT:")) != -1) {
+		switch (ch) {
+		case 't':
+			tflag = 1;
+			break;
+		case 'T':
+			when = optarg;
+			break;
+		default:
+			usage();
+		}
+	}
+	argc -= optind;
+	if (argc != 0 || (when != NULL && !tflag))
+		usage();
+	if (!tflag) {
+		/* Delivery mode is not written yet: defer every message. */
+		fprintf(stderr, "kotare: delivery mode not yet implemented\n");
+		return EX_TEMPFAIL;
+	}
+#ifdef __OpenBSD__
+	if (pledge("stdio proc", NULL) == -1)
+		err(EX_TEMPFAIL, "pledge");
+#endif
+	if (iso_time(when, now, sizeof(now)) == -1)
+		errx(EX_TEMPFAIL, "bad time: %s", when);
+
+	read_message(&m);
+	identify(&m);
+	if (m.size > LIMIT_MESSAGE) {
+		snprintf(line, sizeof(line), "parsefail\ttoo-large\tmessage\n");
+		buf_adds(&got, line);
+	} else if (run_child(&m, &got, &why) == -1 || validate(&got) == -1) {
+		got.len = 0;
+		buf_adds(&got, "parsefail");
+		field_adds(&got, why != NULL ? why : "parser-died");
+		field_adds(&got, NULL);
+		buf_addc(&got, '\n');
+	}
+	fails = assemble(&m, now, &got, &out);
+	if (fwrite(out.p, 1, out.len, stdout) != out.len || fflush(stdout))
+		err(EX_TEMPFAIL, "write");
+	free(m.p);
+	buf_free(&m.msgid);
+	buf_free(&m.from);
+	buf_free(&got);
+	buf_free(&out);
+	return fails > 0;
 }

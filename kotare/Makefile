@@ -15,7 +15,7 @@
 #
 
 PROG=	kotare
-SRCS=	kotare.c
+SRCS=	buf.c dmarc.c header.c kotare.c mime.c unpack.c
 MAN=	kotare.8 kotare.conf.5
 
 PREFIX?=	/usr/local
@@ -23,5 +23,7 @@ BINDIR=		${PREFIX}/libexec
 MANDIR=		${PREFIX}/man/man
 
 CFLAGS+=	-Wall -Wextra
+LDADD+=		-lexpat -lz -lcrypto
+DPADD+=		${LIBEXPAT} ${LIBZ} ${LIBCRYPTO}
 
 .include <bsd.prog.mk>

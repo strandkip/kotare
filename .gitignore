@@ -2,3 +2,5 @@
 *.d
 obj/
 kotare/kotare
+regress/kotare
+regress/out/
