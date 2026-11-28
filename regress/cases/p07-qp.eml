@@ -1,0 +1,37 @@
+From: Example Reporter <dmarc@reporter.example>
+To: reports@example.com
+Subject: Report domain: example.com Submitter: reporter.example
+Date: Sat, 28 Nov 2026 06:00:00 +0000
+Message-ID: <p07@reporter.example>
+MIME-Version: 1.0
+Content-Type: text/xml; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+<?xml=20version=3D"1.0"=20encoding=3D"UTF-8"?>
+<feedback>
+=20=20<version>1.0</version>
+=20=20<report_metadata>
+=20=20=20=20<org_name>reporter.example</org_name>
+=20=20=20=20<email>dmarc@reporter.example</email>
+=20=20=20=20<report_id>regress-1</report_id>
+=20=20=20=20<date_range><begin>1795651200</begin><end>1795737599</end></dat=
+e_range>
+=20=20</report_metadata>
+=20=20<policy_published><domain>example.com</domain><adkim>r</adkim><aspf>s=
+</aspf><p>reject</p><sp>quarantine</sp><np>none</np><pct>100</pct></policy_=
+published>
+=20=20<record>
+=20=20=20=20<row><source_ip>192.0.2.25</source_ip><count>3</count><policy_e=
+valuated><disposition>none</disposition><dkim>pass</dkim><spf>pass</spf></p=
+olicy_evaluated></row>
+=20=20=20=20<identifiers><envelope_to>example.net</envelope_to><envelope_fr=
+om>example.com</envelope_from><header_from>example.com</header_from></ident=
+ifiers>
+=20=20=20=20<auth_results><dkim><domain>example.com</domain><selector>regre=
+ss-ed25519</selector><result>fail</result></dkim><dkim><domain>example.com<=
+/domain><selector>regress-rsa</selector><result>pass</result></dkim><spf><d=
+omain>example.com</domain><scope>mfrom</scope><result>pass</result></spf></=
+auth_results>
+=20=20</record>
+</feedback>
+

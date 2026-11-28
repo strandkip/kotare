@@ -1,0 +1,20 @@
+From: Example Reporter <dmarc@reporter.example>
+To: reports@example.com
+Subject: Report domain: example.com Submitter: reporter.example
+Date: Sat, 28 Nov 2026 06:00:00 +0000
+Message-ID: <f05b@reporter.example>
+MIME-Version: 1.0
+Content-Type: application/zip
+Content-Transfer-Encoding: base64
+
+UEsDBC0AAAAIAAAAIQCqe4g3//////////8LABQAcmVncmVzcy54bWwBABAAZgQAAAAAAADZAQAA
+AAAAAJ1UTXObMBC951d4fA8yZKjrmY2SU39Be2ZkacFqQFIk4ab/viuEsZ04OfQC2g+e3nu7Njy9
+Df3qiD5oax7XZbFZr9BIq7TpHte/fv64/75+4nfQIqq9kC/8brWCuZ1TN7BTkAoenfWxGTAKJaJI
+Ocpa3zVGDMhzGX2Bb2JwPQJbSrkTB6F7rgbh5fPH5lzNnfNNWhFo5zGE+xLYOZmbiAM2XpgOOeyx
+08R4u6u/1WW1IeI5A2jUlN4+bOvdjm6hGNjFp0kYu6EMnO21/Nu4cd/rcED6TFmiaPjMuJB2IKSc
+A6Fe9MA9sHwAEVzLA4XpDY50/EYZgTkOwfHXUdDtURvSTSEYx41NAR3AycjLJCEd6PmeRx6FtP5k
+hLd/CNWOXmKjHS93VbEpqqKqCXzJgrSjifwBWD6c9OFR9CPZkfTp4GzQMc0707nMwCTMiUCqssYk
+LceTSPYRkSVqmaRWSIJbTfuUpnLE3jpsol3sNBjTeM6Fc1fr7XBt+3UJDigU+ht9lwVglxwyKzHG
+Q0MLNvYxzAq/HHPAnsZo/bKXqKq6LmmxlgpkON7SOqfNmoKTZf9xgw/iBnr2/R36NIYvwSV5xodk
+B2FOwSeAeaJX9sy/lLx4wM7/Gf8AUEsBAi0DLQAAAAgAAAAhAKp7iDfZAQAAZgQAAAsAAAAAAAAA
+AAAAAIABAAAAAHJlZ3Jlc3MueG1sUEsFBgAAAAABAAEAOQAAABYCAAAAAA==

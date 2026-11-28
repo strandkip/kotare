@@ -1,0 +1,10 @@
+From: Example Reporter <dmarc@reporter.example>
+To: reports@example.com
+Subject: Report domain: example.com Submitter: reporter.example
+Date: Sat, 28 Nov 2026 06:00:00 +0000
+Message-ID: <f13c@reporter.example>
+MIME-Version: 1.0
+Content-Type: application/gzip
+Content-Transfer-Encoding: base64
+
+H4sIAAAAAAAC//MqLS5RKEmtKNHjAgCa+Em2CwAAAA==

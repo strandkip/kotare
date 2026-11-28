@@ -30,3 +30,7 @@ Each was turned into a case by ../tools/mkcase.sh, which did this:
   matching records in the form kotare -k reads.
 
 The report contents are otherwise as the reporters sent them.
+
+name.out holds the lines kotare -t writes for name.eml with the ingest
+time fixed at 2026-11-28T12:00:00Z, and name.status its exit status;
+../run.sh compares both.

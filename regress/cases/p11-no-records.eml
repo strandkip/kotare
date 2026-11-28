@@ -1,0 +1,21 @@
+From: Example Reporter <dmarc@reporter.example>
+To: reports@example.com
+Subject: Report domain: example.com Submitter: reporter.example
+Date: Sat, 28 Nov 2026 06:00:00 +0000
+Message-ID: <p11@reporter.example>
+MIME-Version: 1.0
+Content-Type: text/xml
+Content-Transfer-Encoding: 7bit
+
+<?xml version="1.0" encoding="UTF-8"?>
+<feedback>
+  <version>1.0</version>
+  <report_metadata>
+    <org_name>reporter.example</org_name>
+    <email>dmarc@reporter.example</email>
+    <report_id>regress-1</report_id>
+    <date_range><begin>1795651200</begin><end>1795737599</end></date_range>
+  </report_metadata>
+  <policy_published><domain>example.com</domain><adkim>r</adkim><aspf>s</aspf><p>reject</p><sp>quarantine</sp><np>none</np><pct>100</pct></policy_published>
+</feedback>
+

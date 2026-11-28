@@ -1,0 +1,33 @@
+From: Example Reporter <dmarc@reporter.example>
+To: reports@example.com
+Subject: Report domain: example.com Submitter: reporter.example
+Date: Sat, 28 Nov 2026 06:00:00 +0000
+Message-ID: <m04@reporter.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="kotare-regress-boundary"
+
+This is a multi-part message in MIME format.
+
+--kotare-regress-boundary
+Content-Type: text/plain
+Content-Transfer-Encoding: 7bit
+
+Report attached.
+
+
+--kotare-regress-boundary
+Content-Type: application/gzip; name="r.xml.gz"
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="r.xml.gz"
+
+H4sIAAAAAAAC/51UTXObMBC951d4fA8yZKjrmY2SU39Be2ZkacFqQFIk4ab/viuEsZ04OfQC2g+e
+3nu7Njy9Df3qiD5oax7XZbFZr9BIq7TpHte/fv64/75+4nfQIqq9kC/8brWCuZ1TN7BTkAoenfWx
+GTAKJaJIOcpa3zVGDMhzGX2Bb2JwPQJbSrkTB6F7rgbh5fPH5lzNnfNNWhFo5zGE+xLYOZmbiAM2
+XpgOOeyx08R4u6u/1WW1IeI5A2jUlN4+bOvdjm6hGNjFp0kYu6EMnO21/Nu4cd/rcED6TFmiaPjM
+uJB2IKScA6Fe9MA9sHwAEVzLA4XpDY50/EYZgTkOwfHXUdDtURvSTSEYx41NAR3AycjLJCEd6Pme
+Rx6FtP5khLd/CNWOXmKjHS93VbEpqqKqCXzJgrSjifwBWD6c9OFR9CPZkfTp4GzQMc0707nMwCTM
+iUCqssYkLceTSPYRkSVqmaRWSIJbTfuUpnLE3jpsol3sNBjTeM6Fc1fr7XBt+3UJDigU+ht9lwVg
+lxwyKzHGQ0MLNvYxzAq/HHPAnsZo/bKXqKq6LmmxlgpkON7SOqfNmoKTZf9xgw/iBnr2/R36NIYv
+wSV5xodkB2FOwSeAeaJX9sy/lLx4wM7/Gf8AqnuIN2YEAAA=
+
+--kotare-regress-boundary--

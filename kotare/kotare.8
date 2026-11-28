@@ -21,9 +21,8 @@
 .Nd process DMARC and SMTP TLS report mail
 .Sh SYNOPSIS
 .Nm kotare
-.Op Fl nt
-.Op Fl f Ar file
-.Op Fl k Ar keyfile
+.Nm kotare
+.Fl t
 .Op Fl T Ar time
 .Sh DESCRIPTION
 .Nm
@@ -32,11 +31,57 @@ is to be run by
 as an
 .Ic mda
 delivery action, once per report message.
-It is not yet written: this version defers every message.
+It reads one message on standard input, finds the DMARC aggregate
+reports in it, and turns them into lines of the
+.Sq kotare/1
+event log.
+.Pp
+Delivery mode, with no options, is not yet written: it defers every
+message, so that
+.Xr smtpd 8
+keeps it queued.
+.Pp
+The options are as follows:
+.Bl -tag -width Ds
+.It Fl t
+Test mode.
+Read one message from standard input and write its event lines to
+standard output.
+Nothing is logged, mailed or written anywhere else.
+.It Fl T Ar time
+With
+.Fl t
+only, use
+.Ar time ,
+a UTC time written like
+.Ql 2026-11-28T12:00:00Z ,
+as the ingest time instead of the current time, so that the output is
+the same on every run.
+.El
+.Pp
+Report parts are found in the message by their content, their
+Content-Type or their file name, and may be gzip or zip compressed.
+Parsing is done in a child process that holds only the
+.Qq stdio
+.Xr pledge 2
+promise.
+.Pp
+This version does not yet check DKIM signatures or read
+.Xr kotare.conf 5 ,
+so the DKIM verdict and signing domain of report lines and the class
+of record lines are written as
+.Sq - .
+SMTP TLS reports are refused as
+.Sq unknown-format .
 .Sh EXIT STATUS
+In delivery mode
 .Nm
-exits 0 or 75
+exits 75
 .Pq Dv EX_TEMPFAIL .
+With
+.Fl t
+it exits 0 if no line is a parse failure, 1 if one is, and 75 on an
+internal error.
 .Sh SEE ALSO
 .Xr kotare.conf 5 ,
 .Xr smtpd.conf 5 ,

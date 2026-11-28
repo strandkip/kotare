@@ -1,0 +1,81 @@
+Synthetic regress cases for kotare -t.
+
+Each case is name.eml, a message, with name.out, the lines kotare -t
+writes for it with the ingest time fixed at 2026-11-28T12:00:00Z, and
+name.status, its exit status.  ../run.sh compares both.  The expected
+files were read by a person when they were made; a change to one is a
+reviewed diff, never a regenerated blob.
+
+Every case varies one thing from a small base report, under the
+RFC 2606 names example.com, example.net, example.org and
+reporter.example, with addresses from the RFC 5737 and RFC 3849
+documentation ranges.  The base report has one record, from
+192.0.2.25, count 3, passing DMARC, with two DKIM results (selector
+regress-ed25519 failing, regress-rsa passing) and one SPF result.
+None of these messages is signed: DKIM is not checked yet.
+
+The IDs in brackets are the test cases in the specification.
+
+  p04-namespace       google.eml's report as plain text/xml in the
+                      RFC 9990 namespace, with the same Message-ID;
+                      its .out is identical to ../corpus/google.out
+                      (TC-P04)
+  p05-xml             the base report, text/xml, 7bit (TC-P05)
+  p06-octet           gzip, labelled application/octet-stream, no file
+                      name: found by the gzip magic (TC-P06)
+  p07-qp              quoted-printable XML (TC-P07)
+  p08-two             a text part, then an XML and a gzip attachment:
+                      two reports (TC-P08)
+  p09-zip-descriptor  zip whose member has a data descriptor (TC-P09)
+  p09-zip-two         zip with two members, each a report (TC-P09)
+  p10-gzip-members    the report split across two concatenated gzip
+                      members (TC-P10)
+  p11-no-records      a report with no records (TC-P11)
+  p12-ipv6            IPv6 written in full, and IPv4 with spaces round
+                      it: inet_ntop(3) form (TC-P12)
+  p13-optional        sp, np, adkim, aspf, policy_evaluated dkim and
+                      spf, the envelope fields and auth_results all
+                      absent; policy domain in capitals (TC-P13)
+  p14-unknown         the base report with extra_contact_info,
+                      generator, unknown elements, an extension block
+                      and a record nested where none belongs, with
+                      p05's Message-ID; its .out is identical to
+                      p05-xml.out (TC-P14)
+  p16-encoding        org_name with a tab, UTF-8 and a backslash, and
+                      a report_id that is exactly - (TC-P16)
+  p25-dates           a period from 1795737599 to 1795737600 (TC-P25)
+
+  f01-no-report       spam with no attachment, and a Message-ID with
+                      a tab and UTF-8 in it (TC-F01, TC-P16)
+  f04-truncated-gzip  gzip with its last 40 bytes gone (TC-F04)
+  f05-zip-encrypted   zip with the encryption flag set (TC-F05)
+  f05-zip64           zip written with ZIP64 sizes (TC-F05)
+  f06-zip-bomb        zip whose one member inflates to 80 MiB of
+                      white space inside an element (TC-F06)
+  f07-too-large       made by ../Makefile, not kept here: a message a
+                      little over 16 MiB (TC-F07)
+  f08-billion-laughs  the billion laughs: refused at its DOCTYPE
+                      (TC-F08)
+  f09-not-dmarc       root element html (TC-F09)
+  f09-bad-xml         a mismatched end tag
+  f10-no-report-id    report_id missing (TC-F10)
+  f11-bad-ip          source_ip 192.0.2.300 (TC-F11)
+  f11-bad-count       count -1 (TC-F11)
+  f11-bad-date        end of "yesterday"
+  f13-zip-plain-text  application/zip holding plain text (TC-F13)
+  f13-zip-no-report   a zip whose only member is readme.txt
+  f13-gzip-plain-text gzip holding plain text
+
+  m01-too-deep        the base report nine multiparts deep: bad-mime
+  m02-deep-enough     the same, eight deep: parsed
+  m03-bad-encoding    Content-Transfer-Encoding x-uuencode: bad-mime
+  m04-crlf            a multipart message with CRLF line ends
+
+  o01-long-fields     fields over 1,024 bytes and a record line over
+                      4,096, cut as the specification says: the DKIM
+                      results go first
+
+The messages were made with Python's zipfile, gzip and quopri modules
+in a scratch directory; the generator is not kept, since every case
+is plain text apart from its base64 parts, and each of those decodes
+to a report described above, a line of plain text, or the bomb.

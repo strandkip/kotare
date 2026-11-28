@@ -1,0 +1,62 @@
+From: Example Reporter <dmarc@reporter.example>
+To: reports@example.com
+Subject: Report domain: example.com Submitter: reporter.example
+Date: Sat, 28 Nov 2026 06:00:00 +0000
+Message-ID: <8605149433115829979@google.com>
+MIME-Version: 1.0
+Content-Type: text/xml
+Content-Transfer-Encoding: 7bit
+
+<?xml version="1.0" encoding="UTF-8" ?>
+<feedback xmlns="urn:ietf:params:xml:ns:dmarc-2.0">
+  <version>1.0</version>
+  <report_metadata>
+    <org_name>google.com</org_name>
+    <email>noreply-dmarc-support@google.com</email>
+    <extra_contact_info>https://support.google.com/a/answer/2466580</extra_contact_info>
+    <report_id>8605149433115829979</report_id>
+    <date_range>
+      <begin>1795651200</begin>
+      <end>1795737599</end>
+    </date_range>
+  </report_metadata>
+  <policy_published>
+    <domain>muffin-bay-driftwood.example.com</domain>
+    <adkim>r</adkim>
+    <aspf>r</aspf>
+    <p>reject</p>
+    <sp>reject</sp>
+    <pct>100</pct>
+    <np>reject</np>
+  </policy_published>
+  <record>
+    <row>
+      <source_ip>154.8.174.16</source_ip>
+      <count>2</count>
+      <policy_evaluated>
+        <disposition>none</disposition>
+        <dkim>pass</dkim>
+        <spf>pass</spf>
+      </policy_evaluated>
+    </row>
+    <identifiers>
+      <header_from>muffin-bay-driftwood.example.com</header_from>
+    </identifiers>
+    <auth_results>
+      <dkim>
+        <domain>muffin-bay-driftwood.example.com</domain>
+        <result>fail</result>
+        <selector>granary-ed25519</selector>
+      </dkim>
+      <dkim>
+        <domain>muffin-bay-driftwood.example.com</domain>
+        <result>pass</result>
+        <selector>granary-rsa</selector>
+      </dkim>
+      <spf>
+        <domain>muffin-bay-driftwood.example.com</domain>
+        <result>pass</result>
+      </spf>
+    </auth_results>
+  </record>
+</feedback>
