@@ -289,22 +289,29 @@ deliver_mail(const char *to, const char *p, size_t len)
 	return 0;
 }
 
-/* Split the ping command on blanks into a vector, or NULL. */
+/*
+ * Split the ping command on blanks into a vector, once: strsep(3)
+ * cuts up the copy.  NULL if it is empty or too long.
+ */
 static char **
 ping_argv(void)
 {
 	static char	*argv[PROG_ARGS + 1];
 	static char	*copy;
+	static int	 n = -1;
 	char		*p, *w;
-	int		 n = 0;
 
-	if (copy == NULL)
-		copy = xstrdup(conf.ping);
+	if (n != -1)
+		return n > 0 ? argv : NULL;
+	n = 0;
+	copy = xstrdup(conf.ping);
 	for (p = copy; (w = strsep(&p, " \t")) != NULL;) {
 		if (*w == '\0')
 			continue;
-		if (n == PROG_ARGS)
-			return NULL;
+		if (n == PROG_ARGS) {
+			n = 0;
+			break;
+		}
 		argv[n++] = w;
 	}
 	argv[n] = NULL;
