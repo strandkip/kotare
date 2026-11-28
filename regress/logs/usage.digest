@@ -1,0 +1,2 @@
+usage: kotare-digest [-d days] [-l log] [-s days] [-t address]
+exit 1

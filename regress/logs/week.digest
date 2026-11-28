@@ -1,0 +1,57 @@
+kotare digest, 2026-11-21T12:00:00Z to 2026-11-28T12:00:00Z
+
+Summary
+  10 reports, 33 messages covered, for 2026-11-25T00:00:00Z to 2026-11-27T00:00:00Z
+  DKIM none: 2 reports
+  DKIM pass: 8 reports
+
+By header From domain
+  domain                             messages DMARC  DKIM   SPF       own forwarded   foreign
+  example.com                              21   57%   43%   29%         9         5         7
+  muffin-bay-driftwood.example.com          5  100%   60%  100%         5         0         0
+  sycamore-clog-whistle.example.com         7  100%   71%  100%         7         0         0
+
+Largest foreign sources
+  messages  source IP                               header From              disposition
+         3  203.0.113.9                             example.com              none
+         1  192.0.2.32                              example.com              none
+         1  2001:db8:26::1                          example.com              none
+         1  203.0.113.7                             example.com              none
+         1  203.0.113.8                             example.com              none
+
+Largest forwarded sources
+  messages  source IP                               header From              disposition
+         4  203.0.113.5                             example.com              none
+         1  203.0.113.6                             example.com              none
+
+TLS
+  example.com: 120 successful sessions, 3 failed
+  example.com failures, certificate-expired: 3
+
+Problems
+  parsefail bad-gzip: 1
+  rejected 2026-11-24T07:00:00Z, dkim-fail, signed by reporter.example, Message-ID <a12@reporter.example>
+  alert 2026-11-26T07:00:00Z, own-dkim in reporter.example report a02, to postmaster@example.com
+  alert 2026-11-27T09:00:00Z, own-dkim in Enterprise Outlook report 158e3e9ca2094ebdb53c80ec6f151eb2, to postmaster@example.com
+  alert 2026-11-27T10:00:05Z, own-dkim in Soverin report sycamore-clog-whistle.example.com.1795651200.1795737600, to postmaster@example.com
+
+Forwarded mail with no report
+  2 messages
+  2026-11-24T08:00:00Z from dmarc@reporter.example, Message-ID <f01\tf\303\251@spam.example>
+  2026-11-24T09:00:00Z from dmarc@reporter.example, Message-ID <a14n@reporter.example>
+
+Silent reporters
+  old.example, last report 2026-11-10T06:00:00Z
+
+Reports not verified
+  reporter.example: 2 reports none
+
+Own-mail signatures
+  Soverin, muffin-bay-driftwood.example.com/-: 1 pass, 0 fail
+  Soverin, sycamore-clog-whistle.example.com/-: 5 pass, 2 fail
+  google.com, muffin-bay-driftwood.example.com/granary-ed25519: 0 pass, 2 fail
+  google.com, muffin-bay-driftwood.example.com/granary-rsa: 2 pass, 0 fail
+  reporter.example, example.com/regress-ed25519: 0 pass, 3 fail
+  reporter.example, example.com/regress-rsa: 3 pass, 3 fail
+  reporter.example, example.org/granary-rsa: 1 pass, 0 fail
+exit 0

@@ -1,0 +1,40 @@
+exit 0
+args: -oi -- postmaster@example.com
+To: postmaster@example.com
+Subject: kotare digest to 2026-11-28T12:00:00Z
+Auto-Submitted: auto-generated
+Content-Type: text/plain; charset=us-ascii
+
+kotare digest, 2026-11-27T12:00:00Z to 2026-11-28T12:00:00Z
+
+Summary
+  1 report, 0 messages covered, for 2026-11-26T00:00:00Z to 2026-11-26T23:59:59Z
+  DKIM pass: 1 report
+
+By header From domain
+  None.
+
+Largest foreign sources
+  None.
+
+Largest forwarded sources
+  None.
+
+TLS
+  example.com: 120 successful sessions, 3 failed
+  example.com failures, certificate-expired: 3
+
+Problems
+  None.
+
+Forwarded mail with no report
+  0 messages
+
+Silent reporters
+  old.example, last report 2026-11-10T06:00:00Z
+
+Reports not verified
+  None.
+
+Own-mail signatures
+  None.

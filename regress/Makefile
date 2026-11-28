@@ -32,7 +32,7 @@ SRCS =		../kotare/alert.c ../kotare/buf.c ../kotare/deliver.c \
 KEYS =		keys/kotare-regress.txt
 CONF =		kotare.conf
 
-test regress: licence parse confcheck delivery
+test regress: licence parse confcheck delivery consumers
 
 licence:
 	sh ../tools/check-licence ..
@@ -70,3 +70,6 @@ confcheck: kotare
 
 delivery: kotare
 	sh deliver.sh ./kotare $(KEYS)
+
+consumers:
+	sh consumers.sh

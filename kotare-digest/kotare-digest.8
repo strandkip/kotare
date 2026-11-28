@@ -18,11 +18,117 @@
 .Os
 .Sh NAME
 .Nm kotare-digest
-.Nd mail a weekly digest of the kotare event log
+.Nd summarise the kotare event log
 .Sh SYNOPSIS
 .Nm kotare-digest
+.Op Fl d Ar days
+.Op Fl l Ar log
+.Op Fl s Ar days
+.Op Fl t Ar address
 .Sh DESCRIPTION
 .Nm
-is not yet written.
-.Sh SEE ALSO
+reads the event log written by
 .Xr kotare 8
+and summarises the lines ingested in the last few days, by default
+seven.
+The digest goes to standard output, or by mail with
+.Fl t .
+.Pp
+The log is read with its rotated copies,
+.Pa log.N
+or
+.Pa log.N.gz ,
+oldest first, as
+.Xr newsyslog 8
+leaves them.
+Everything before
+.Ql kotare/1
+on a line is ignored, so a log written by
+.Xr syslogd 8
+reads the same.
+A report delivered more than once, or retried by
+.Xr smtpd 8 ,
+is counted once: its first copy is kept.
+.Pp
+The options are as follows:
+.Bl -tag -width Ds
+.It Fl d Ar days
+Summarise the last
+.Ar days
+days.
+The default is 7.
+.It Fl l Ar log
+Read
+.Ar log
+instead of
+.Pa /var/log/kotare .
+.It Fl s Ar days
+Name as silent any reporter whose last report is older than
+.Ar days
+days.
+The default is 7.
+.It Fl t Ar address
+Mail the digest to
+.Ar address
+with
+.Xr sendmail 8
+instead of writing it to standard output.
+.El
+.Pp
+The digest has these sections, in this order:
+.Bl -tag -width Ds
+.It Summary
+Reports received, by the DKIM verdict of the mail that carried them,
+the messages they cover and the period they cover.
+If nothing was received, it says so first.
+.It By header From domain
+For each domain, the messages reported, the share passing DMARC, DKIM
+and SPF, and the counts by class: own, forwarded and foreign.
+.It Largest foreign sources, Largest forwarded sources
+The twenty source addresses with the most messages in each class.
+.It TLS
+Successful and failed sessions for each policy domain, and failures by
+result type.
+.It Problems
+Parse failures by reason, and every rejected and alert line.
+.It Forwarded mail with no report
+A count, and each message whose From domain is that of a reporter seen
+in the period: a reporter's mail that kotare could not read.
+.It Silent reporters
+Reporters with a report anywhere in the log, but none in the last
+.Fl s
+days.
+.It Reports not verified
+Reporters whose mail arrived with a DKIM verdict other than pass.
+.It Own-mail signatures
+For each reporter, the DKIM results on own records for each signing
+domain and selector.
+A selector that one receiver fails shows up here; it never raises an
+alert, since receivers differ in the algorithms they verify.
+.El
+.Sh ENVIRONMENT
+.Bl -tag -width KOTARE_NOW
+.It Ev KOTARE_NOW
+The current time, as
+.Ar YYYY-MM-DDThh:mm:ssZ ,
+instead of the clock.
+.It Ev KOTARE_SENDMAIL
+The program to mail the digest with, instead of
+.Pa /usr/sbin/sendmail .
+.El
+.Sh FILES
+.Bl -tag -width /var/log/kotare -compact
+.It Pa /var/log/kotare
+The event log.
+.El
+.Sh EXIT STATUS
+.Ex -std
+.Sh EXAMPLES
+In the crontab of a user who can read the log, every Monday:
+.Bd -literal -offset indent
+0 7 * * 1 /usr/local/sbin/kotare-digest -t postmaster@example.com
+.Ed
+.Sh SEE ALSO
+.Xr kotare 8 ,
+.Xr kotare-graph 8 ,
+.Xr kotare-rollup 8

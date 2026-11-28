@@ -18,11 +18,78 @@
 .Os
 .Sh NAME
 .Nm kotare-graph
-.Nd draw graphs from kotare rollups
+.Nd draw graphs from the kotare rollup log
 .Sh SYNOPSIS
 .Nm kotare-graph
+.Op Fl i Ar file
+.Op Fl m Ar months
+.Fl o Ar directory
 .Sh DESCRIPTION
 .Nm
-is not yet written.
+reads the rollup log written by
+.Xr kotare-rollup 8
+and draws, for each domain, its days in the current month and the
+months before it, in
+.Ar directory :
+.Bl -tag -width Ds
+.It Pa domain-dmarc.svg
+Messages a day, passing DMARC and failing.
+.It Pa domain-own.svg
+The share of own mail a day passing DKIM, and passing SPF.
+.It Pa domain-tls.svg
+Failed TLS sessions a day, if the domain has any TLS data.
+.El
+.Pp
+and an
+.Pa index.html
+showing them all.
+Each graph is 720 by 240, marked at the start of each month, and
+self-contained: no script, no style sheet, nothing fetched.
+Every file is written under a temporary name in
+.Ar directory
+and renamed into place once all are written, so a web server never
+serves half a graph.
+Domains whose names hold anything but lower-case letters, digits, dots
+and hyphens are left out.
+.Pp
+The options are as follows:
+.Bl -tag -width Ds
+.It Fl i Ar file
+Read
+.Ar file
+instead of
+.Pa /var/log/kotare-rollup .
+.It Fl m Ar months
+Draw
+.Ar months
+months, the current one included.
+The default is 13.
+.It Fl o Ar directory
+Write to
+.Ar directory ,
+which must exist.
+.El
+.Sh ENVIRONMENT
+.Bl -tag -width KOTARE_NOW
+.It Ev KOTARE_NOW
+The current time, as
+.Ar YYYY-MM-DDThh:mm:ssZ ,
+instead of the clock.
+.El
+.Sh FILES
+.Bl -tag -width /var/log/kotare-rollup -compact
+.It Pa /var/log/kotare-rollup
+The rollup log.
+.El
+.Sh EXIT STATUS
+.Ex -std
+.Sh EXAMPLES
+Daily, after
+.Xr kotare-rollup 8 :
+.Bd -literal -offset indent
+45 0 * * * /usr/local/sbin/kotare-graph -o /var/www/htdocs/kotare
+.Ed
 .Sh SEE ALSO
-.Xr kotare 8
+.Xr kotare 8 ,
+.Xr kotare-digest 8 ,
+.Xr kotare-rollup 8
