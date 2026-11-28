@@ -49,7 +49,7 @@ struct message {
 static void
 usage(void)
 {
-	fprintf(stderr, "usage: kotare -t [-T time]\n");
+	fprintf(stderr, "usage: kotare -t [-k keyfile] [-T time]\n");
 	exit(EX_TEMPFAIL);
 }
 
@@ -127,8 +127,15 @@ write_all(int fd, const char *p, size_t n)
 	}
 }
 
+/* What a parser child is to do, set before it is forked. */
+enum stage {
+	KEYNAMES,	/* list the key records the signatures need */
+	PARSE		/* check the signatures and read the reports */
+};
+
 static void
-child(struct message *m, int fd)
+child(struct message *m, enum stage stage, const struct keys *keys,
+    time_t now, int fd)
 {
 	struct results	r = { 0 };
 	struct rlimit	rl;
@@ -143,7 +150,19 @@ child(struct message *m, int fd)
 	if (pledge("stdio", NULL) == -1)
 		_exit(1);
 #endif
-	mime_parse(m->p, m->len, &r);
+	if (stage == KEYNAMES)
+		dkim_keynames(m->p, m->len, &r.out);
+	else {
+		dkim_verify(m->p, m->len, keys, now, &r);
+		if (strcmp(r.verdict, "fail") == 0) {
+			/* Nothing from the message but this line. */
+			buf_adds(&r.out, "rejected");
+			field_adds(&r.out, "dkim-fail");
+			field_adds(&r.out, r.sdomain);
+			buf_addc(&r.out, '\n');
+		} else
+			mime_parse(m->p, m->len, &r);
+	}
 	write_all(fd, r.out.p, r.out.len);
 	write_all(fd, r.fails.p, r.fails.len);
 	_exit(0);
@@ -154,7 +173,8 @@ child(struct message *m, int fd)
  * Returns -1 and sets *why if it died or ran out of time.
  */
 static int
-run_child(struct message *m, struct buf *got, const char **why)
+run_child(struct message *m, enum stage stage, const struct keys *keys,
+    time_t now, struct buf *got, const char **why)
 {
 	struct pollfd	 pfd;
 	char		 chunk[65536];
@@ -169,7 +189,7 @@ run_child(struct message *m, struct buf *got, const char **why)
 		err(EX_TEMPFAIL, "fork");
 	if (pid == 0) {
 		close(fds[0]);
-		child(m, fds[1]);
+		child(m, stage, keys, now, fds[1]);
 	}
 	close(fds[1]);
 	deadline = time(NULL) + PARSER_TIMEOUT;
@@ -261,6 +281,11 @@ validate(const struct buf *got)
 			want = strtoul(f, NULL, 10);
 		} else if (eol - p >= 10 && memcmp(p, "parsefail\t", 10) == 0) {
 			if (count_tabs(p, eol - p) != 2)
+				return -1;
+		} else if (eol - p >= 9 && memcmp(p, "rejected\t", 9) == 0) {
+			/* A rejected line stands alone. */
+			if (count_tabs(p, eol - p) != 2 || p != got->p ||
+			    eol + 1 != end)
 				return -1;
 		} else
 			return -1;
@@ -360,7 +385,7 @@ emit(struct buf *out, const char *line, size_t n, int list1, int list2)
 }
 
 static int
-iso_time(const char *s, char *out, size_t osz)
+iso_time(const char *s, char *out, size_t osz, time_t *tp)
 {
 	struct tm	tm;
 	time_t		t;
@@ -382,6 +407,7 @@ iso_time(const char *s, char *out, size_t osz)
 	strftime(out, osz, "%Y-%m-%dT%H:%M:%SZ", &tm);
 	if (s != NULL && strcmp(out, s) != 0)
 		return -1;
+	*tp = t;
 	return 0;
 }
 
@@ -419,6 +445,10 @@ assemble(struct message *m, const char *now, const struct buf *got,
 			field_add(&line, m->from.p, m->from.len);
 			field_adds(&line, NULL);	/* quarantine file */
 			fails++;
+		} else if (tab - p == 8 && memcmp(p, "rejected", 8) == 0) {
+			field_adds(&line, size);
+			field_add(&line, m->msgid.p, m->msgid.len);
+			field_add(&line, m->from.p, m->from.len);
 		}
 		emit(out, line.p, line.len, 0, 0);
 	}
@@ -426,17 +456,72 @@ assemble(struct message *m, const char *now, const struct buf *got,
 	return fails;
 }
 
+/*
+ * Check the first stage's key lines and fetch each record they name.
+ * Names are DNS names with a _domainkey label, at most DKIM_MAX.
+ */
+static int
+fetch_keys(const struct buf *got, struct keys *keys)
+{
+	const char	*p = got->p, *end = got->p + got->len, *eol;
+	struct key	*k;
+	size_t		 n, i;
+	int		 j, dup;
+
+	for (; p < end; p = eol + 1) {
+		if ((eol = memchr(p, '\n', end - p)) == NULL ||
+		    eol - p < 5 || memcmp(p, "key\t", 4) != 0)
+			return -1;
+		n = eol - p - 4;
+		if (n >= NAME_MAX_K || keys->n >= DKIM_MAX)
+			return -1;
+		for (i = 4; p + i < eol; i++)
+			if (!(p[i] >= 'a' && p[i] <= 'z') &&
+			    !(p[i] >= '0' && p[i] <= '9') && p[i] != '-' &&
+			    p[i] != '_' && p[i] != '.')
+				return -1;
+		k = &keys->k[keys->n];
+		memcpy(k->name, p + 4, n);
+		k->name[n] = '\0';
+		if (strstr(k->name, "._domainkey.") == NULL)
+			return -1;
+		for (j = 0, dup = 0; j < keys->n; j++)
+			if (strcmp(keys->k[j].name, k->name) == 0)
+				dup = 1;
+		if (dup)
+			continue;
+		key_fetch(k);
+		keys->n++;
+	}
+	return 0;
+}
+
+static void
+parser_failed(struct buf *got, const char *why)
+{
+	got->len = 0;
+	buf_adds(got, "parsefail");
+	field_adds(got, why != NULL ? why : "parser-died");
+	field_adds(got, NULL);
+	buf_addc(got, '\n');
+}
+
 int
 main(int argc, char *argv[])
 {
 	struct message	 m = { 0 };
+	struct keys	 keys = { 0 };
 	struct buf	 got = { 0 }, out = { 0 };
-	const char	*when = NULL, *why = NULL;
-	char		 now[32], line[64];
+	const char	*when = NULL, *why = NULL, *keyfile = NULL;
+	char		 now[32];
+	time_t		 t;
 	int		 ch, tflag = 0, fails;
 
-	while ((ch = getopt(argc, argv, "tT:")) != -1) {
+	while ((ch = getopt(argc, argv, "k:tT:")) != -1) {
 		switch (ch) {
+		case 'k':
+			keyfile = optarg;
+			break;
 		case 't':
 			tflag = 1;
 			break;
@@ -448,31 +533,35 @@ main(int argc, char *argv[])
 		}
 	}
 	argc -= optind;
-	if (argc != 0 || (when != NULL && !tflag))
+	if (argc != 0 || ((when != NULL || keyfile != NULL) && !tflag))
 		usage();
 	if (!tflag) {
 		/* Delivery mode is not written yet: defer every message. */
 		fprintf(stderr, "kotare: delivery mode not yet implemented\n");
 		return EX_TEMPFAIL;
 	}
+	if (keyfile != NULL && keyfile_read(keyfile) == -1)
+		return EX_TEMPFAIL;
 #ifdef __OpenBSD__
-	if (pledge("stdio proc", NULL) == -1)
+	if (pledge(keyfile != NULL ? "stdio proc" : "stdio proc dns",
+	    NULL) == -1)
 		err(EX_TEMPFAIL, "pledge");
 #endif
-	if (iso_time(when, now, sizeof(now)) == -1)
+	if (iso_time(when, now, sizeof(now), &t) == -1)
 		errx(EX_TEMPFAIL, "bad time: %s", when);
 
 	read_message(&m);
 	identify(&m);
-	if (m.size > LIMIT_MESSAGE) {
-		snprintf(line, sizeof(line), "parsefail\ttoo-large\tmessage\n");
-		buf_adds(&got, line);
-	} else if (run_child(&m, &got, &why) == -1 || validate(&got) == -1) {
+	if (m.size > LIMIT_MESSAGE)
+		buf_adds(&got, "parsefail\ttoo-large\tmessage\n");
+	else if (run_child(&m, KEYNAMES, NULL, t, &got, &why) == -1 ||
+	    fetch_keys(&got, &keys) == -1)
+		parser_failed(&got, why);
+	else {
 		got.len = 0;
-		buf_adds(&got, "parsefail");
-		field_adds(&got, why != NULL ? why : "parser-died");
-		field_adds(&got, NULL);
-		buf_addc(&got, '\n');
+		if (run_child(&m, PARSE, &keys, t, &got, &why) == -1 ||
+		    validate(&got) == -1)
+			parser_failed(&got, why);
 	}
 	fails = assemble(&m, now, &got, &out);
 	if (fwrite(out.p, 1, out.len, stdout) != out.len || fflush(stdout))

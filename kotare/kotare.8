@@ -23,6 +23,7 @@
 .Nm kotare
 .Nm kotare
 .Fl t
+.Op Fl k Ar keyfile
 .Op Fl T Ar time
 .Sh DESCRIPTION
 .Nm
@@ -48,6 +49,20 @@ Test mode.
 Read one message from standard input and write its event lines to
 standard output.
 Nothing is logged, mailed or written anywhere else.
+.It Fl k Ar keyfile
+With
+.Fl t
+only, take DKIM key records from
+.Ar keyfile
+instead of the DNS, so that tests run offline.
+Each line holds one record,
+.Ql name TXT \(dqdata\(dq ,
+where the data may be several quoted strings, which are joined.
+Blank lines and lines starting with
+.Sq #
+are ignored.
+A key missing from the file is treated as a lookup that failed for
+now.
 .It Fl T Ar time
 With
 .Fl t
@@ -66,10 +81,37 @@ Parsing is done in a child process that holds only the
 .Xr pledge 2
 promise.
 .Pp
-This version does not yet check DKIM signatures or read
+Before reading any report,
+.Nm
+checks the message's DKIM signatures, at most four of them, with
+rsa-sha256 and ed25519-sha256.
+The key records are looked up by the parent process, each within 10
+seconds, before the parser child is started.
+The message gets one verdict, the first of these that applies:
+.Bl -tag -width permerror
+.It pass
+A signature is valid, and its signing domain and the domain of the
+From address are the same, or one is a subdomain of the other.
+.It fail
+A signature's key was found but the signature does not verify.
+Nothing from the message is logged but one
+.Sq rejected
+line.
+.It temperror
+A key lookup failed for now.
+.It permerror
+A signature or key is malformed, revoked or expired, or uses an
+algorithm not supported, such as rsa-sha1.
+.It none
+No signature, or only valid ones whose signing domain is not aligned
+with From.
+.El
+.Pp
+The verdict and the signing domain are written on each report line.
+.Pp
+This version does not yet read
 .Xr kotare.conf 5 ,
-so the DKIM verdict and signing domain of report lines and the class
-of record lines are written as
+so the class of record lines is written as
 .Sq - .
 SMTP TLS reports are refused as
 .Sq unknown-format .

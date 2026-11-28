@@ -14,8 +14,11 @@
  * OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
  */
 
+#include <err.h>
+#include <stdlib.h>
 #include <string.h>
 #include <strings.h>
+#include <sysexits.h>
 
 #include "kotare.h"
 
@@ -90,4 +93,46 @@ header_get(const char *p, size_t n, const char *name, struct buf *out)
 		memmove(out->p, out->p + s, e - s);
 	out->len = e - s;
 	return 1;
+}
+
+/*
+ * Split a header block of n bytes into its fields, in order.  Each
+ * field runs from its name to the end of its last continuation line,
+ * without the final line break.  Returns the number of fields; *out
+ * is to be freed by the caller.
+ */
+size_t
+header_fields(const char *p, size_t n, struct hfield **out)
+{
+	struct hfield	*f = NULL;
+	size_t		 nf = 0, cap = 0, i = 0, start, eol, c;
+
+	while (i < n) {
+		start = i;
+		for (;;) {
+			for (eol = i; eol < n && p[eol] != '\n'; eol++)
+				;
+			i = eol < n ? eol + 1 : n;
+			if (i >= n || !is_wsp(p[i]))
+				break;
+		}
+		if (nf == cap) {
+			cap = cap ? cap * 2 : 16;
+			f = reallocarray(f, cap, sizeof(*f));
+			if (f == NULL)
+				err(EX_TEMPFAIL, NULL);
+		}
+		f[nf].p = p + start;
+		f[nf].len = eol - start;
+		if (f[nf].len > 0 && p[eol - 1] == '\r')
+			f[nf].len--;
+		for (c = 0; c < f[nf].len && f[nf].p[c] != ':'; c++)
+			;
+		f[nf].nlen = c < f[nf].len ? c : 0;
+		while (f[nf].nlen > 0 && is_wsp(f[nf].p[f[nf].nlen - 1]))
+			f[nf].nlen--;
+		nf++;
+	}
+	*out = f;
+	return nf;
 }

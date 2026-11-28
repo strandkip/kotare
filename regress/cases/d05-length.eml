@@ -1,0 +1,66 @@
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=reporter.example;
+ i=@reporter.example; l=2247; q=dns/txt; s=split; t=1795900226; h=from
+ : to : subject : date : message-id : mime-version : content-type;
+ bh=rPv6VPBBOWolr9b+H7kJqrLpXdP12zRouB90Rd5hHSM=;
+ b=EbDyEyhNnoWtvTzoxVSMoKFXBk06Pbyi8LGKs3UVJcPO+CXLwFgAIHtcAVgCluKA9ApEH
+ YornY2InvyMVRHeFE+A7nf/SFfuUoVfhU8Ja4v2AO9v/zZgjeACua2JxdjQJWgHZ0nD8iyn
+ /GU3ztgyksoLtEWGQgpfT2Lw4G37jKpfjX3Oha0E+ttJaj9uykVi31YYdnVMeRHd8k7K1FP
+ 4aGb7zRDAV1yNJEo7AAxAWbWLCVCX3CQrwueCxjIdwbGh/A2L1M4UZ0qwgOvtKHUfloqxn7
+ AMGsMKRUgTjqorNAngCEJzFHDqI+UZYdyK9oLkDyUH83lCvV6RUKsm+KYDFQ==
+From: Example Reporter <dmarc@reporter.example>
+To: reports@example.com
+Subject: Report domain: example.com Submitter: reporter.example
+Date: Sat, 28 Nov 2026 06:00:00 +0000
+Message-ID: <d05@reporter.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="kotare-regress-boundary"
+
+This is a multi-part message in MIME format.
+
+--kotare-regress-boundary
+Content-Type: text/plain
+Content-Transfer-Encoding: 7bit
+
+Two reports attached.
+
+
+--kotare-regress-boundary
+Content-Type: text/xml; name="one.xml"
+Content-Transfer-Encoding: 7bit
+Content-Disposition: attachment; filename="one.xml"
+
+<?xml version="1.0" encoding="UTF-8"?>
+<feedback>
+  <version>1.0</version>
+  <report_metadata>
+    <org_name>reporter.example</org_name>
+    <email>dmarc@reporter.example</email>
+    <report_id>regress-1</report_id>
+    <date_range><begin>1795651200</begin><end>1795737599</end></date_range>
+  </report_metadata>
+  <policy_published><domain>example.com</domain><adkim>r</adkim><aspf>s</aspf><p>reject</p><sp>quarantine</sp><np>none</np><pct>100</pct></policy_published>
+  <record>
+    <row><source_ip>192.0.2.25</source_ip><count>3</count><policy_evaluated><disposition>none</disposition><dkim>pass</dkim><spf>pass</spf></policy_evaluated></row>
+    <identifiers><envelope_to>example.net</envelope_to><envelope_from>example.com</envelope_from><header_from>example.com</header_from></identifiers>
+    <auth_results><dkim><domain>example.com</domain><selector>regress-ed25519</selector><result>fail</result></dkim><dkim><domain>example.com</domain><selector>regress-rsa</selector><result>pass</result></dkim><spf><domain>example.com</domain><scope>mfrom</scope><result>pass</result></spf></auth_results>
+  </record>
+</feedback>
+
+
+--kotare-regress-boundary
+Content-Type: application/gzip; name="two.xml.gz"
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="two.xml.gz"
+
+H4sIAAAAAAAC/21Ty3LbMAy85ys8vkeM0nEdzyBMT/2C9qyhSUhmIj5KUm769wUN2bKTXCRisQJ3
+AQhe3t24OmLKNvjndds8rFfodTDWD8/r379+3j+tX+Qd9Ihmr/SbvFutYKZLYoM4BzWRMIZUOodF
+GVVUxQgNaei8cig5janBd+XiiCAuKWaiU3aUxqmkf3wmc5aZ803WUNEhYc73jyAWkEmkAbuk/IAS
+9jhYUrzdbb5v2scHEs4IoDcnePttu9nt6BaKQVx9Wo2JL5xBDKPV/7o47UebD0ifmUASvZwVNzo4
+qsQYKPNmnUwg+AAqx15mCusbIvl4RV1ARAk5yj+TotuL9eSbQvBR+lADOkDURbbVQj3Q86MOHoUO
+6dyIFP5S1TAljZ2Nst09NZu2oRLNlspfcNBh8lQaBB/ODvGoxokaUh3aHEO2pU6cBV0jcLLW05gI
+P7ms5jg+2RSfK4oqjmVag2S5t7RRdS5HHEPEroRLQz2WOqAlsbD6FNxt429TcEBlMH3Bu06AuNbA
+qtRUDh2t2DSWzIY+zpm2eJkzM2fTc3B2f1Nq3iseE4jlD/sPoPva9pQDAAA=
+
+--kotare-regress-boundary--
+
+This line was added after signing; l= leaves it out.

@@ -1,0 +1,33 @@
+DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/relaxed;
+ d=reporter.example; i=@reporter.example; q=dns/txt;
+ s=kotare-regress-ed25519; t=1795900226; h=from : to : subject : date :
+ message-id : mime-version : content-type;
+ bh=Ahf+MSi6CZ7+VS0fi0wBOicYlg1qAaScjelRB/7qKTw=;
+ b=Hw6eGRlELBT2TK7u0ItkskhO6XG/zd91iGzfrdrWjs0JvNZ+iyVMZNFPvmpgy+t3KsUIM
+ CeVOiq8ebN/hLhdCA==
+From: Example Reporter <dmarc@reporter.example>
+To: reports@example.com
+Subject: Report domain: example.com Submitter: reporter.example
+Date: Sat, 28 Nov 2026 06:00:00 +0000
+Message-ID: <p24@reporter.example>
+MIME-Version: 1.0
+Content-Type: text/xml
+Content-Transfer-Encoding: 7bit
+
+<?xml version="1.0" encoding="UTF-8"?>
+<feedback>
+  <version>1.0</version>
+  <report_metadata>
+    <org_name>reporter.example</org_name>
+    <email>dmarc@reporter.example</email>
+    <report_id>regress-1</report_id>
+    <date_range><begin>1795651200</begin><end>1795737599</end></date_range>
+  </report_metadata>
+  <policy_published><domain>example.com</domain><adkim>r</adkim><aspf>s</aspf><p>reject</p><sp>quarantine</sp><np>none</np><pct>100</pct></policy_published>
+  <record>
+    <row><source_ip>192.0.2.25</source_ip><count>3</count><policy_evaluated><disposition>none</disposition><dkim>pass</dkim><spf>pass</spf></policy_evaluated></row>
+    <identifiers><envelope_to>example.net</envelope_to><envelope_from>example.com</envelope_from><header_from>example.com</header_from></identifiers>
+    <auth_results><dkim><domain>example.com</domain><selector>regress-ed25519</selector><result>fail</result></dkim><dkim><domain>example.com</domain><selector>regress-rsa</selector><result>pass</result></dkim><spf><domain>example.com</domain><scope>mfrom</scope><result>pass</result></spf></auth_results>
+  </record>
+</feedback>
+

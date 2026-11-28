@@ -15,6 +15,7 @@
  */
 
 #include <stddef.h>
+#include <time.h>
 
 /* Default limits; kotare.conf(5) will be able to change them. */
 #define LIMIT_MESSAGE	(16UL * 1024 * 1024)
@@ -46,6 +47,27 @@ struct results {
 	struct buf	 out;		/* report and record lines */
 	struct buf	 fails;		/* parsefail lines */
 	int		 reports;	/* report-like parts seen */
+	const char	*verdict;	/* DKIM verdict of the message */
+	char		 sdomain[256];	/* its signing domain or "" */
+};
+
+#define DKIM_MAX	4	/* signatures checked per message */
+#define NAME_MAX_K	256	/* bytes in a key name, NUL included */
+
+/* A DKIM key record, or why there is none. */
+struct key {
+	char		 name[NAME_MAX_K];
+	enum {
+		KEY_OK,
+		KEY_TEMP,	/* lookup failed for now: temperror */
+		KEY_PERM	/* no such record: permerror */
+	}		 status;
+	char		*data;	/* the TXT record's strings, joined */
+};
+
+struct keys {
+	struct key	 k[DKIM_MAX];
+	int		 n;
 };
 
 /* buf.c */
@@ -60,9 +82,17 @@ char	*xstrdup(const char *);
 void	 failf(struct fail *, const char *, const char *, ...)
 	    __attribute__((__format__ (printf, 3, 4)));
 
+/* One header field: name and body, continuation lines included. */
+struct hfield {
+	const char	*p;
+	size_t		 len;		/* less the last newline */
+	size_t		 nlen;		/* name length, 0 if none */
+};
+
 /* header.c */
 int	 header_get(const char *, size_t, const char *, struct buf *);
 size_t	 header_end(const char *, size_t, size_t *);
+size_t	 header_fields(const char *, size_t, struct hfield **);
 
 /* mime.c */
 void	 mime_parse(const char *, size_t, struct results *);
@@ -70,9 +100,21 @@ void	 mime_parse(const char *, size_t, struct results *);
 /* unpack.c */
 void	 unpack(const unsigned char *, size_t, struct results *);
 
+/* dkim.c */
+void	 dkim_keynames(const char *, size_t, struct buf *);
+void	 dkim_verify(const char *, size_t, const struct keys *, time_t,
+	    struct results *);
+
+/* keys.c: key records from a -k file, or from DNS */
+int	 keyfile_read(const char *);
+void	 key_fetch(struct key *);
+
+/* dns.c */
+int	 dns_txt(const char *, struct buf *);
+
 /* dmarc.c */
 struct dmarc;
 struct dmarc	*dmarc_new(struct fail *);
 int		 dmarc_feed(struct dmarc *, const char *, size_t);
-int		 dmarc_end(struct dmarc *, struct buf *);
+int		 dmarc_end(struct dmarc *, struct results *);
 void		 dmarc_free(struct dmarc *);
