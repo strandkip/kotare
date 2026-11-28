@@ -18,11 +18,120 @@
 .Os
 .Sh NAME
 .Nm kotare-rollup
-.Nd roll up the kotare event log by day and domain
+.Nd add a day of the kotare event log to the rollup log
 .Sh SYNOPSIS
 .Nm kotare-rollup
+.Op Fl D Ar date
+.Op Fl L Ar days
+.Op Fl l Ar log
+.Op Fl o Ar file
 .Sh DESCRIPTION
 .Nm
-is not yet written.
+reads the event log written by
+.Xr kotare 8 ,
+with its rotated copies, as
+.Xr kotare-digest 8
+does, and appends one line for each domain with data on one UTC day
+to the rollup log.
+A record counts towards the day its report begins, whenever the report
+arrived; the default day is three days back, to give late reports time
+to arrive.
+If the rollup log already holds the day,
+.Nm
+writes nothing, so running it twice is harmless.
+.Pp
+The options are as follows:
+.Bl -tag -width Ds
+.It Fl D Ar date
+Roll up
+.Ar date ,
+as
+.Ar YYYY-MM-DD .
+.It Fl L Ar days
+Roll up the day
+.Ar days
+days back.
+The default is 3.
+.It Fl l Ar log
+Read
+.Ar log
+instead of
+.Pa /var/log/kotare .
+.It Fl o Ar file
+Append to
+.Ar file
+instead of
+.Pa /var/log/kotare-rollup ,
+or write to standard output if
+.Ar file
+is
+.Sq - .
+.El
+.Pp
+Each line has these fields, separated by tabs:
+.Bl -enum -compact
+.It
+.Ql kotare-rollup/1
+.It
+the date
+.It
+the domain: the header From domain of records, in lower case, or the
+policy domain of TLS reports
+.It
+messages
+.It
+messages passing DMARC: DKIM or SPF evaluated as pass
+.It
+messages whose DKIM evaluation is pass
+.It
+messages whose SPF evaluation is pass
+.It
+own messages
+.It
+forwarded messages
+.It
+foreign messages
+.It
+messages with disposition none
+.It
+quarantine
+.It
+reject
+.It
+successful TLS sessions
+.It
+failed TLS sessions
+.It
+own messages whose DKIM evaluation is pass
+.It
+own messages whose SPF evaluation is pass
+.El
+.Pp
+Message counts are sums of record counts.
+A reader should ignore any fields after these.
+.Sh ENVIRONMENT
+.Bl -tag -width KOTARE_NOW
+.It Ev KOTARE_NOW
+The current time, as
+.Ar YYYY-MM-DDThh:mm:ssZ ,
+instead of the clock.
+.El
+.Sh FILES
+.Bl -tag -width /var/log/kotare-rollup -compact
+.It Pa /var/log/kotare
+The event log.
+.It Pa /var/log/kotare-rollup
+The rollup log.
+.El
+.Sh EXIT STATUS
+.Ex -std
+.Sh EXAMPLES
+Daily, in the crontab of a user who can read the event log and write
+the rollup log:
+.Bd -literal -offset indent
+30 0 * * * /usr/local/sbin/kotare-rollup
+.Ed
 .Sh SEE ALSO
-.Xr kotare 8
+.Xr kotare 8 ,
+.Xr kotare-digest 8 ,
+.Xr kotare-graph 8

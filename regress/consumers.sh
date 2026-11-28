@@ -1,0 +1,196 @@
+#!/bin/sh
+#
+# Copyright (c) 2026 Joe Abley
+#
+# Permission to use, copy, modify, and distribute this software for any
+# purpose with or without fee is hereby granted, provided that the above
+# copyright notice and this permission notice appear in all copies.
+#
+# THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+# WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+# MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+# ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+# WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+# ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+# OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+#
+#
+# consumers.sh: run kotare-digest, kotare-rollup and kotare-graph over
+# the fixed logs in logs/ and compare what they write.
+#
+# usage: consumers.sh
+#
+# KOTARE_NOW fixes the current time.  Every check runs once with the
+# awk first in PATH, and again with each of original-awk, nawk, mawk
+# and busybox awk that is installed, so that nothing depends on one
+# awk's extensions.
+
+set -u
+LC_ALL=C
+export LC_ALL
+
+if [ $# -ne 0 ]; then
+  echo "usage: consumers.sh" >&2
+  exit 2
+fi
+here=$(pwd)
+digest="sh $here/../kotare-digest/kotare-digest.sh"
+rollup="sh $here/../kotare-rollup/kotare-rollup.sh"
+graph="sh $here/../kotare-graph/kotare-graph.sh"
+KOTARE_NOW=2026-11-28T12:00:00Z
+export KOTARE_NOW
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+status=0
+
+# check name expected got
+check() {
+  if [ ! -f "$2" ]; then
+    echo "FAIL $1: no expected output $2"
+    status=1
+  elif ! cmp -s "$2" "$3"; then
+    echo "FAIL $1: output differs"
+    diff -u "$2" "$3"
+    status=1
+  else
+    echo "ok   $1"
+  fi
+}
+
+# The checks that use no awk of their own choosing come first.
+
+# The event-log reader is the same in kotare-digest and kotare-rollup,
+# and the awk part of it in kotare-graph too.
+reader() {
+  sed -n '/^# --- Reading the event log/,/^# --- End of the shared part/p' "$1"
+}
+awkpart() {
+  sed -n "/^READ_AWK='\$/,/^'\$/p" "$1"
+}
+reader ../kotare-digest/kotare-digest.sh >"$tmp/r1"
+reader ../kotare-rollup/kotare-rollup.sh >"$tmp/r2"
+check "shared reader" "$tmp/r1" "$tmp/r2"
+awkpart ../kotare-digest/kotare-digest.sh >"$tmp/a1"
+awkpart ../kotare-graph/kotare-graph.sh >"$tmp/a2"
+check "shared date functions" "$tmp/a1" "$tmp/a2"
+
+# TC-C11: no gawk or GNU extensions in the scripts.
+if grep -n -E '(gensub|asort|asorti|strftime|systime|mktime|PROCINFO|IGNORECASE|FPAT|BEGINFILE|ENDFILE|@include|@load|nextfile|\|&|--re-interval|sort -V|sed -i|head -c|tail -c|grep -P|local )' \
+    ../kotare-digest/kotare-digest.sh ../kotare-rollup/kotare-rollup.sh \
+    ../kotare-graph/kotare-graph.sh >"$tmp/ext"; then
+  echo "FAIL extensions: gawk or GNU constructs"
+  cat "$tmp/ext"
+  status=1
+else
+  echo "ok   extensions"
+fi
+
+# Run every consumer check with the awk now first in PATH.
+consumers() {
+  a=$1
+
+  # TC-C01, C02, C05, C06: a week of mixed lines, with one report
+  # delivered twice, a silent reporter and spam from a reporter.
+  $digest -l logs/week.log >"$tmp/got" 2>&1
+  echo "exit $?" >>"$tmp/got"
+  check "$a: digest" logs/week.digest "$tmp/got"
+
+  # TC-C03: the same week split across two rotated, compressed files
+  # and the current log.
+  mkdir "$tmp/rot"
+  sed -n '1,15p' logs/week.log | gzip >"$tmp/rot/log.1.gz"
+  sed -n '16,30p' logs/week.log | gzip >"$tmp/rot/log.0.gz"
+  sed -n '31,$p' logs/week.log >"$tmp/rot/log"
+  $digest -l "$tmp/rot/log" >"$tmp/got" 2>&1
+  echo "exit $?" >>"$tmp/got"
+  check "$a: digest, rotated" logs/week.digest "$tmp/got"
+  rm -rf "$tmp/rot"
+
+  # TC-C07: the same week as syslogd(8) writes it.
+  awk '{ printf "Nov 28 12:00:00 weka kotare[%d]: %s\n", NR, $0 }' \
+      logs/week.log >"$tmp/syslog"
+  $digest -l "$tmp/syslog" >"$tmp/got" 2>&1
+  echo "exit $?" >>"$tmp/got"
+  check "$a: digest, syslog form" logs/week.digest "$tmp/got"
+
+  # TC-C04: a window with nothing in it.
+  KOTARE_NOW=2026-12-28T12:00:00Z $digest -l logs/week.log >"$tmp/got" 2>&1
+  echo "exit $?" >>"$tmp/got"
+  check "$a: digest, empty" logs/empty.digest "$tmp/got"
+
+  # The digest by mail, to a sendmail stub.
+  cat >"$tmp/sendmail" <<'STUB'
+#!/bin/sh
+{ echo "args: $*"; cat; } >"$STUB_OUT"
+STUB
+  chmod 755 "$tmp/sendmail"
+  STUB_OUT=$tmp/mail KOTARE_SENDMAIL=$tmp/sendmail \
+      $digest -l logs/week.log -d 1 -t postmaster@example.com \
+      >"$tmp/got" 2>&1
+  echo "exit $?" >>"$tmp/got"
+  cat "$tmp/mail" >>"$tmp/got"
+  check "$a: digest, mailed" logs/day.mail "$tmp/got"
+
+  # An address that could be taken for an option.
+  $digest -l logs/week.log -t -oQ/tmp >"$tmp/got" 2>&1
+  echo "exit $?" >>"$tmp/got"
+  check "$a: digest, bad address" logs/usage.digest "$tmp/got"
+
+  # TC-C08: two days, with reports beginning on either side of
+  # midnight, one of them retried; then the default day, three days
+  # back, from the week.
+  for d in 2026-11-26 2026-11-27; do
+    $rollup -l logs/midnight.log -o "$tmp/rollup" -D $d || echo "exit $?"
+  done >"$tmp/got" 2>&1
+  cat "$tmp/rollup" >>"$tmp/got"
+  $rollup -l logs/week.log -o - >>"$tmp/got" 2>&1
+  echo "exit $?" >>"$tmp/got"
+  check "$a: rollup" logs/midnight.rollup "$tmp/got"
+
+  # TC-C09: a second run for the same day writes nothing.
+  cp "$tmp/rollup" "$tmp/before"
+  $rollup -l logs/midnight.log -o "$tmp/rollup" -D 2026-11-26
+  check "$a: rollup, twice" "$tmp/before" "$tmp/rollup"
+  rm -f "$tmp/rollup" "$tmp/before"
+
+  # TC-C10: graphs from thirteen months of rollups, some lines outside
+  # the period and two with domains that must not become file names.
+  mkdir "$tmp/g"
+  $graph -i logs/year.rollup -o "$tmp/g" >"$tmp/got" 2>&1
+  echo "exit $?" >>"$tmp/got"
+  (cd "$tmp/g" && ls -A && cksum *) >>"$tmp/got"
+  check "$a: graph" logs/year.graph "$tmp/got"
+  if grep -l -i -E '<script|href=|xlink|url\(|@import' "$tmp/g"/* \
+      >"$tmp/bad"; then
+    echo "FAIL $a: graph: script or reference in $(cat "$tmp/bad")"
+    status=1
+  fi
+  if command -v xmllint >/dev/null 2>&1; then
+    if xmllint --noout "$tmp/g"/*.svg; then
+      echo "ok   $a: graph, well-formed"
+    else
+      echo "FAIL $a: graph, not well-formed"
+      status=1
+    fi
+  fi
+  rm -rf "$tmp/g"
+}
+
+consumers awk
+for a in original-awk nawk mawk busybox; do
+  p=$(command -v $a 2>/dev/null) || continue
+  case $p in
+  /*) ;;
+  *) continue ;;
+  esac
+  mkdir -p "$tmp/bin-$a"
+  if [ $a = busybox ]; then
+    printf '#!/bin/sh\nexec %s awk "$@"\n' "$p" >"$tmp/bin-$a/awk"
+    chmod 755 "$tmp/bin-$a/awk"
+  else
+    ln -s "$p" "$tmp/bin-$a/awk"
+  fi
+  PATH=$tmp/bin-$a:$PATH consumers $a
+done
+exit $status

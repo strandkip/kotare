@@ -1,0 +1,32 @@
+Fixed logs for the consumers, run by ../consumers.sh with KOTARE_NOW
+set to 2026-11-28T12:00:00Z.
+
+  week.log        a week of mixed lines, written by kotare -t from the
+                  corpus and from cases at fixed ingest times: a report
+                  from old.example eighteen days back, the f04 parse
+                  failure, the a12 rejection, spam (f01) and a14's
+                  no-report message from reporter.example, the a02
+                  alert, the corpus with one Soverin report delivered
+                  twice, a TLS report with a failure, and a report
+                  ingested after the current time
+  week.digest     its digest: TC-C01, C02, C05 and C06, and the same
+                  for the week split across log.1.gz, log.0.gz and log
+                  (TC-C03) and in syslog form (TC-C07)
+  empty.digest    the digest a month later, with nothing in the window
+                  (TC-C04)
+  day.mail        the last day's digest, mailed to a sendmail stub
+  usage.digest    an address that looks like an option: refused
+  midnight.log    reports beginning at 23:00 on the 26th and at
+                  midnight on the 27th, one of them retried, and a TLS
+                  report with a field from a later version
+  midnight.rollup the rollups of both days (TC-C08), then the default
+                  day from week.log; running for a day again writes
+                  nothing (TC-C09)
+  year.rollup     thirteen months of rollups for two domains, starting
+                  before the period, with two lines whose domains are
+                  not allowed as file names
+  year.graph      the files kotare-graph writes from it, with their
+                  cksum(1) (TC-C10)
+
+Each check runs with the awk first in PATH and again with each of
+original-awk, nawk, mawk and busybox awk that is installed (TC-C11).

@@ -1,0 +1,13 @@
+exit 0
+example.com-dmarc.svg
+example.com-own.svg
+example.com-tls.svg
+example.org-dmarc.svg
+example.org-own.svg
+index.html
+502483657 52977 example.com-dmarc.svg
+1233398162 12062 example.com-own.svg
+754552695 4140 example.com-tls.svg
+2151003124 11322 example.org-dmarc.svg
+91240566 16418 example.org-own.svg
+720916206 668 index.html

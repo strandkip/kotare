@@ -1,0 +1,39 @@
+kotare digest, 2026-12-21T12:00:00Z to 2026-12-28T12:00:00Z
+
+Summary
+  Nothing was received in this period.
+  0 reports, 0 messages covered
+
+By header From domain
+  None.
+
+Largest foreign sources
+  None.
+
+Largest forwarded sources
+  None.
+
+TLS
+  No TLS reports.
+
+Problems
+  None.
+
+Forwarded mail with no report
+  0 messages
+
+Silent reporters
+  Enterprise Outlook, last report 2026-11-27T09:00:00Z
+  Soverin, last report 2026-11-27T10:00:05Z
+  future.example, last report 2026-11-28T13:00:00Z
+  google.com, last report 2026-11-27T08:00:00Z
+  mx-checker.example, last report 2026-11-27T12:00:00Z
+  old.example, last report 2026-11-10T06:00:00Z
+  reporter.example, last report 2026-11-26T08:00:00Z
+
+Reports not verified
+  None.
+
+Own-mail signatures
+  None.
+exit 0
