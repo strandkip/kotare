@@ -1,0 +1,2 @@
+bad-limits.conf:2: limit: 0 is not a size from 1 to 1G
+bad-limits.conf:3: limit: 2G is not a size from 1 to 1G

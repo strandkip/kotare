@@ -27,19 +27,25 @@ SRCS =		../kotare/buf.c ../kotare/dkim.c ../kotare/dmarc.c \
 		../kotare/header.c ../kotare/keys.c ../kotare/kotare.c \
 		../kotare/mime.c ../kotare/unpack.c
 KEYS =		keys/kotare-regress.txt
+CONF =		kotare.conf
 
-test regress: licence parse
+test regress: licence parse confcheck
 
 licence:
 	sh ../tools/check-licence ..
 
-kotare: $(SRCS) ../kotare/dns.c ../kotare/kotare.h compat/dns.c \
-    compat/vis.c compat/vis.h
+kotare: $(SRCS) out/parse.tab.c ../kotare/dns.c ../kotare/kotare.h \
+    compat/dns.c compat/vis.c compat/vis.h
 	case "$$(uname)" in \
 	OpenBSD) set -- ../kotare/dns.c ;; \
-	*) set -- -I../kotare -Icompat compat/dns.c compat/vis.c ;; \
+	*) set -- -Icompat compat/dns.c compat/vis.c ;; \
 	esac; \
-	$(CC) $(CFLAGS) -o $@ $(SRCS) "$$@" $(LIBS)
+	$(CC) $(CFLAGS) -I../kotare -o $@ $(SRCS) out/parse.tab.c "$$@" \
+	    $(LIBS)
+
+out/parse.tab.c: ../kotare/parse.y
+	mkdir -p out
+	yacc -b out/parse ../kotare/parse.y
 
 # f07: a message a little over 16 MiB, made here rather than committed.
 out/f07-too-large.eml:
@@ -53,5 +59,8 @@ out/f07-too-large.eml:
 	}' >$@
 
 parse: kotare out/f07-too-large.eml
-	sh run.sh ./kotare $(KEYS) corpus corpus/*.eml
-	sh run.sh ./kotare $(KEYS) cases cases/*.eml out/f07-too-large.eml
+	sh run.sh ./kotare $(CONF) $(KEYS) corpus corpus/*.eml
+	sh run.sh ./kotare $(CONF) $(KEYS) cases cases/*.eml out/f07-too-large.eml
+
+confcheck: kotare
+	sh conf.sh ./kotare

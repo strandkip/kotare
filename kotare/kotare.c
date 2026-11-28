@@ -17,6 +17,9 @@
 #include <sys/resource.h>
 #include <sys/types.h>
 #include <sys/wait.h>
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
 
 #include <err.h>
 #include <errno.h>
@@ -38,7 +41,7 @@
 #define CHILD_OUT_MAX	(256UL * 1024 * 1024)
 
 struct message {
-	char		*p;		/* at most LIMIT_MESSAGE bytes */
+	char		*p;		/* at most limit message bytes */
 	size_t		 len;
 	unsigned long long size;	/* bytes read in all */
 	char		 copy[17];	/* copy identifier */
@@ -49,11 +52,12 @@ struct message {
 static void
 usage(void)
 {
-	fprintf(stderr, "usage: kotare -t [-k keyfile] [-T time]\n");
+	fprintf(stderr, "usage: kotare [-n] [-f file]\n"
+	    "       kotare -t [-f file] [-k keyfile] [-T time]\n");
 	exit(EX_TEMPFAIL);
 }
 
-/* Read standard input to the end, keeping at most LIMIT_MESSAGE bytes. */
+/* Read standard input to the end, keeping at most limit message bytes. */
 static void
 read_message(struct message *m)
 {
@@ -70,9 +74,10 @@ read_message(struct message *m)
 		if (n == 0)
 			break;
 		m->size += n;
-		if (b.len < LIMIT_MESSAGE)
-			buf_add(&b, chunk, (size_t)n < LIMIT_MESSAGE - b.len ?
-			    (size_t)n : LIMIT_MESSAGE - b.len);
+		if (b.len < conf.limit_message)
+			buf_add(&b, chunk,
+			    (size_t)n < conf.limit_message - b.len ?
+			    (size_t)n : conf.limit_message - b.len);
 	}
 	m->p = b.p;
 	m->len = b.len;
@@ -143,7 +148,8 @@ child(struct message *m, enum stage stage, const struct keys *keys,
 	rl.rlim_cur = rl.rlim_max = PARSER_CPU;
 	if (setrlimit(RLIMIT_CPU, &rl) == -1)
 		_exit(1);
-	rl.rlim_cur = rl.rlim_max = 4 * LIMIT_PART + 4 * LIMIT_MESSAGE;
+	rl.rlim_cur = rl.rlim_max = 4 * conf.limit_part +
+	    4 * conf.limit_message;
 	if (setrlimit(RLIMIT_DATA, &rl) == -1)
 		_exit(1);
 #ifdef __OpenBSD__
@@ -411,6 +417,100 @@ iso_time(const char *s, char *out, size_t osz, time_t *tp)
 	return 0;
 }
 
+/* Whether the address in the n bytes at p lies within a source entry. */
+static int
+own_source(const char *p, size_t n)
+{
+	unsigned char	 a[16];
+	char		 s[INET6_ADDRSTRLEN];
+	const struct source *src;
+	size_t		 i;
+	int		 af, bytes, bits;
+
+	if (n >= sizeof(s))
+		return 0;
+	memcpy(s, p, n);
+	s[n] = '\0';
+	if (inet_pton(AF_INET, s, a) == 1)
+		af = AF_INET;
+	else if (inet_pton(AF_INET6, s, a) == 1)
+		af = AF_INET6;
+	else
+		return 0;
+	for (i = 0; i < conf.nsources; i++) {
+		src = &conf.sources[i];
+		if (src->af != af)
+			continue;
+		bytes = src->plen / 8;
+		bits = src->plen % 8;
+		if (memcmp(a, src->addr, bytes) != 0)
+			continue;
+		if (bits == 0 || ((a[bytes] ^ src->addr[bytes]) &
+		    (0xff << (8 - bits)) & 0xff) == 0)
+			return 1;
+	}
+	return 0;
+}
+
+/*
+ * Whether the DKIM results in the n bytes at p, comma-separated
+ * domain/selector/result items, hold a pass for a dkim entry.
+ */
+static int
+own_signature(const char *p, size_t n)
+{
+	const char	*end = p + n, *item, *s1, *s2;
+	size_t		 i, dl, sl;
+
+	for (item = p; item < end; item = s2 + 1) {
+		if ((s2 = memchr(item, ',', end - item)) == NULL)
+			s2 = end;
+		if ((s1 = memchr(item, '/', s2 - item)) == NULL)
+			continue;
+		dl = s1 - item;
+		p = s1 + 1;
+		if ((s1 = memchr(p, '/', s2 - p)) == NULL)
+			continue;
+		sl = s1 - p;
+		if (s2 - s1 - 1 != 4 || memcmp(s1 + 1, "pass", 4) != 0)
+			continue;
+		for (i = 0; i < conf.ndkims; i++)
+			if (strlen(conf.dkims[i].domain) == dl &&
+			    strncasecmp(conf.dkims[i].domain, item, dl) == 0 &&
+			    strlen(conf.dkims[i].selector) == sl &&
+			    strncasecmp(conf.dkims[i].selector, p, sl) == 0)
+				return 1;
+	}
+	return 0;
+}
+
+/*
+ * The class of a record, from its fields 5 to 19 in the n bytes at p:
+ * own, forwarded or foreign.
+ */
+static const char *
+classify(const char *p, size_t n)
+{
+	const char	*f[15], *end = p + n, *tab;
+	size_t		 len[15], nf;
+
+	for (nf = 0; nf < 15; nf++) {
+		f[nf] = p;
+		tab = memchr(p, '\t', end - p);
+		len[nf] = (tab == NULL ? end : tab) - p;
+		if (tab == NULL)
+			break;
+		p = tab + 1;
+	}
+	if (nf < 14)
+		return "foreign";
+	if (own_source(f[10 - 5], len[10 - 5]))
+		return "own";
+	if (own_signature(f[18 - 5], len[18 - 5]))
+		return "forwarded";
+	return "foreign";
+}
+
 /* Turn the child's lines into kotare/1 lines. */
 static int
 assemble(struct message *m, const char *now, const struct buf *got,
@@ -434,8 +534,7 @@ assemble(struct message *m, const char *now, const struct buf *got,
 		buf_adds(&line, m->copy);
 		buf_add(&line, tab, eol - tab);
 		if (tab - p == 6 && memcmp(p, "record", 6) == 0) {
-			/* Class needs kotare.conf(5), from phase 3. */
-			field_adds(&line, NULL);
+			field_adds(&line, classify(tab + 1, eol - tab - 1));
 			emit(out, line.p, line.len, 18, 19);
 			continue;
 		}
@@ -513,14 +612,21 @@ main(int argc, char *argv[])
 	struct keys	 keys = { 0 };
 	struct buf	 got = { 0 }, out = { 0 };
 	const char	*when = NULL, *why = NULL, *keyfile = NULL;
+	const char	*file = CONF_FILE;
 	char		 now[32];
 	time_t		 t;
-	int		 ch, tflag = 0, fails;
+	int		 ch, nflag = 0, tflag = 0, fails;
 
-	while ((ch = getopt(argc, argv, "k:tT:")) != -1) {
+	while ((ch = getopt(argc, argv, "f:k:ntT:")) != -1) {
 		switch (ch) {
+		case 'f':
+			file = optarg;
+			break;
 		case 'k':
 			keyfile = optarg;
+			break;
+		case 'n':
+			nflag = 1;
 			break;
 		case 't':
 			tflag = 1;
@@ -533,8 +639,17 @@ main(int argc, char *argv[])
 		}
 	}
 	argc -= optind;
-	if (argc != 0 || ((when != NULL || keyfile != NULL) && !tflag))
+	if (argc != 0 || ((when != NULL || keyfile != NULL) && !tflag) ||
+	    (nflag && tflag))
 		usage();
+	if (nflag) {
+		if (conf_read(file) == -1)
+			return 1;
+		puts("configuration OK");
+		return 0;
+	}
+	if (conf_read(file) == -1)
+		return EX_TEMPFAIL;
 	if (!tflag) {
 		/* Delivery mode is not written yet: defer every message. */
 		fprintf(stderr, "kotare: delivery mode not yet implemented\n");
@@ -552,7 +667,7 @@ main(int argc, char *argv[])
 
 	read_message(&m);
 	identify(&m);
-	if (m.size > LIMIT_MESSAGE)
+	if (m.size > conf.limit_message)
 		buf_adds(&got, "parsefail\ttoo-large\tmessage\n");
 	else if (run_child(&m, KEYNAMES, NULL, t, &got, &why) == -1 ||
 	    fetch_keys(&got, &keys) == -1)

@@ -22,11 +22,151 @@
 .Sh DESCRIPTION
 .Nm
 configures
-.Xr kotare 8 .
-The grammar is not yet written.
+.Xr kotare 8 :
+the operator's own domains, the addresses and DKIM selectors their mail
+is sent with, and where
+.Xr kotare 8
+writes, mails and runs things.
+It is read and checked at every run.
+.Pp
+The file is a list of statements, one to a line.
+A word is either bare, ending at a blank,
+.Sq #
+or
+.Sq \(dq ,
+or written between double quotes, inside which a backslash makes the
+next character literal.
+A quoted word is never taken as a keyword.
+Keywords are case-sensitive.
+.Sq #
+outside quotes starts a comment that runs to the end of the line, and
+blank lines are ignored.
+.Pp
+The statements are as follows.
+.Bl -tag -width Ds
+.It Ic domain Ar name
+One of the operator's domains.
+A report record or TLS policy is relevant, and can raise an alert, when
+its domain is
+.Ar name
+or a subdomain of it.
+At least one
+.Ic domain
+is required.
+The name is lowercased and a final dot dropped.
+.It Ic source Ar address Ns Op / Ns Ar prefixlen
+An address, IPv4 or IPv6, or a prefix, that the operator's own mail is
+sent from.
+A record whose source IP lies within a
+.Ic source
+entry is classed
+.Sq own .
+.It Ic dkim Ar domain Ic selector Ar selector
+A DKIM signing domain and selector of the operator's.
+A record that is not
+.Sq own ,
+but whose DKIM results include a pass for this domain and selector, is
+classed
+.Sq forwarded :
+the operator's mail, sent on by someone else.
+Every other record is
+.Sq foreign .
+.It Ic log file Ar path
+Append the event log to
+.Ar path .
+The default is
+.Pa /var/log/kotare .
+.It Ic log syslog Oo Ic facility Ar facility Oc Op Ic tag Ar tag
+Send the event log to
+.Xr syslogd 8
+instead, at priority info.
+The facility is one of daemon, mail, user and local0 to local7, local3
+by default; the tag is kotare by default.
+.It Ic alert to Ar address
+Mail alerts to
+.Ar address ,
+by default root.
+.It Ic alert unverified
+Let messages whose DKIM verdict is not pass raise alerts.
+By default only a message that passes can, so that a forged or unsigned
+message cannot.
+A message whose signature fails never alerts.
+.It Ic no alert Ar rule
+Turn off one alert rule: own-fail, own-dkim, own-spf, tls-fail or
+parsefail.
+Every rule is on by default.
+.It Ic forward to Ar address
+Mail with no report in it is passed on to
+.Ar address ,
+by default the
+.Ic alert to
+address.
+.It Ic no forward
+Do not pass on mail with no report in it.
+.It Ic quarantine Ar directory
+Keep a copy of each message that fails to parse in
+.Ar directory ,
+which must exist.
+Off by default.
+.It Ic ping Ar command
+Run
+.Ar command
+after each message that yields at least one report, for a dead man's
+switch.
+It is split on blanks and run without a shell; its first word must be
+the absolute path of an executable file.
+Off by default.
+.It Ic limit message Ar size
+.It Ic limit part Ar size
+The largest message
+.Xr kotare 8
+reads, and the most it decompresses from one message, in bytes or with
+a K, M or G suffix, at most 1G.
+The defaults are 16M and 64M.
+.El
+.Pp
+Paths must be absolute.
+.Ic log ,
+.Ic alert to ,
+.Ic forward
+.Pq either form ,
+.Ic quarantine ,
+.Ic ping
+and each
+.Ic limit
+may each be given only once.
+Every problem is reported as
+.Ar file : Ns Ar line : message ;
+.Ql kotare -n
+checks the file without reading a message.
 .Sh FILES
 .Bl -tag -width /etc/kotare.conf -compact
 .It Pa /etc/kotare.conf
 .El
+.Sh EXAMPLES
+.Bd -literal -offset indent
+domain "example.org"
+domain "example.net"
+
+source 192.0.2.25
+source 2001:db8::25
+dkim "example.org" selector "s2026"
+dkim "example.net" selector "s2026"
+
+alert to "postmaster@example.org"
+#forward to "abuse@example.org"
+#log syslog facility local3
+#quarantine "/var/kotare/quarantine"
+#ping "/usr/bin/ftp -MVo /dev/null https://deadman.example.org/p/abc123"
+.Ed
 .Sh SEE ALSO
 .Xr kotare 8
+.Sh CAVEATS
+This version of
+.Xr kotare 8
+has test mode only.
+It reads and checks every statement, and uses
+.Ic source ,
+.Ic dkim
+and the limits, but does not yet log, alert, forward, quarantine or
+ping.

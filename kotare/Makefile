@@ -16,14 +16,14 @@
 
 PROG=	kotare
 SRCS=	buf.c dkim.c dmarc.c dns.c header.c keys.c kotare.c mime.c \
-	unpack.c
+	parse.y unpack.c
 MAN=	kotare.8 kotare.conf.5
 
 PREFIX?=	/usr/local
 BINDIR=		${PREFIX}/libexec
 MANDIR=		${PREFIX}/man/man
 
-CFLAGS+=	-Wall -Wextra
+CFLAGS+=	-Wall -Wextra -I${.CURDIR}
 LDADD+=		-lexpat -lz -lcrypto
 DPADD+=		${LIBEXPAT} ${LIBZ} ${LIBCRYPTO}
 

@@ -1,0 +1,2 @@
+bad-limits-3.conf:2: limit: 17179869185G is not a size from 1 to 1G
+bad-limits-3.conf:3: limit:  5 is not a size from 1 to 1G

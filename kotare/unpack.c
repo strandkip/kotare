@@ -70,7 +70,7 @@ sink_write(struct sink *s, const unsigned char *p, size_t n)
 
 	if (s->state == FAILED || s->state == IGNORED)
 		return -1;
-	if (n > LIMIT_PART - s->total) {
+	if (n > conf.limit_part - s->total) {
 		sink_failf(s, "too-large", "part");
 		return -1;
 	}

@@ -1,0 +1,4 @@
+bad-domain.conf:2: domain: under_score.example is not a valid host name
+bad-domain.conf:3: domain: -dash.example is not a valid host name
+bad-domain.conf:4: domain: empty host name
+bad-domain.conf:5: domain: a..b is not a valid host name

@@ -21,8 +21,11 @@
 .Nd process DMARC and SMTP TLS report mail
 .Sh SYNOPSIS
 .Nm kotare
+.Op Fl n
+.Op Fl f Ar file
 .Nm kotare
 .Fl t
+.Op Fl f Ar file
 .Op Fl k Ar keyfile
 .Op Fl T Ar time
 .Sh DESCRIPTION
@@ -44,6 +47,18 @@ keeps it queued.
 .Pp
 The options are as follows:
 .Bl -tag -width Ds
+.It Fl f Ar file
+Read the configuration from
+.Ar file
+instead of
+.Pa /etc/kotare.conf .
+It is read and checked at every run, before any message.
+.It Fl n
+Check the configuration and print
+.Ql configuration OK ,
+or each problem as
+.Ar file : Ns Ar line : message ,
+and exit.
 .It Fl t
 Test mode.
 Read one message from standard input and write its event lines to
@@ -109,21 +124,36 @@ with From.
 .Pp
 The verdict and the signing domain are written on each report line.
 .Pp
-This version does not yet read
-.Xr kotare.conf 5 ,
-so the class of record lines is written as
-.Sq - .
+Each record line gets a class, from the configuration of the time:
+.Sq own
+if its source IP lies within a
+.Ic source
+entry,
+.Sq forwarded
+if not, but its DKIM results include a pass for a
+.Ic dkim
+entry's domain and selector, and
+.Sq foreign
+otherwise.
+.Pp
 SMTP TLS reports are refused as
 .Sq unknown-format .
+.Sh FILES
+.Bl -tag -width /etc/kotare.conf -compact
+.It Pa /etc/kotare.conf
+.El
 .Sh EXIT STATUS
 In delivery mode
 .Nm
 exits 75
 .Pq Dv EX_TEMPFAIL .
 With
+.Fl n
+it exits 0 if the configuration is valid and 1 if not.
+With
 .Fl t
-it exits 0 if no line is a parse failure, 1 if one is, and 75 on an
-internal error.
+it exits 0 if no line is a parse failure, 1 if one is, and 75 if the
+configuration is invalid or on an internal error.
 .Sh SEE ALSO
 .Xr kotare.conf 5 ,
 .Xr smtpd.conf 5 ,

@@ -1,0 +1,2 @@
+bad-limits-2.conf:2: limit: 10X is not a size from 1 to 1G
+bad-limits-2.conf:3: limit: -1 is not a size from 1 to 1G

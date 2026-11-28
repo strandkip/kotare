@@ -17,9 +17,13 @@
 #include <stddef.h>
 #include <time.h>
 
-/* Default limits; kotare.conf(5) will be able to change them. */
+/* Default limits, which kotare.conf(5) can change. */
 #define LIMIT_MESSAGE	(16UL * 1024 * 1024)
 #define LIMIT_PART	(64UL * 1024 * 1024)
+#define LIMIT_MAX	(1024UL * 1024 * 1024)
+
+#define CONF_FILE	"/etc/kotare.conf"
+#define LOG_FILE	"/var/log/kotare"
 
 #define FIELD_MAX	1024	/* bytes in one encoded field */
 #define LINE_MAX_K	4096	/* bytes in one line, newline included */
@@ -69,6 +73,52 @@ struct keys {
 	struct key	 k[DKIM_MAX];
 	int		 n;
 };
+
+/* A source entry: an address prefix that the operator's mail uses. */
+struct source {
+	int		 af;
+	unsigned char	 addr[16];
+	int		 plen;
+};
+
+/* A dkim entry: a signing domain and selector of the operator's. */
+struct dkimsel {
+	char		*domain;
+	char		*selector;
+};
+
+/* Alert rules, as bits of conf.noalert. */
+#define RULE_OWN_FAIL	0x01
+#define RULE_OWN_DKIM	0x02
+#define RULE_OWN_SPF	0x04
+#define RULE_TLS_FAIL	0x08
+#define RULE_PARSEFAIL	0x10
+
+struct conf {
+	char		**domains;
+	size_t		  ndomains;
+	struct source	 *sources;
+	size_t		  nsources;
+	struct dkimsel	 *dkims;
+	size_t		  ndkims;
+	char		 *logfile;	/* NULL in syslog mode */
+	char		 *facility;
+	char		 *tag;
+	char		 *alert_to;
+	int		  alert_unverified;
+	unsigned int	  noalert;
+	char		 *forward_to;	/* NULL: the alert to address */
+	int		  noforward;
+	char		 *quarantine;
+	char		 *ping;
+	size_t		  limit_message;
+	size_t		  limit_part;
+};
+
+extern struct conf	 conf;
+
+/* parse.y */
+int	 conf_read(const char *);
 
 /* buf.c */
 void	 buf_add(struct buf *, const void *, size_t);
