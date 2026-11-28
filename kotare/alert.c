@@ -127,6 +127,58 @@ record_rule(const struct line *l)
 	return 0;
 }
 
+/* A tls line: relevant, with failed sessions. */
+static unsigned int
+tls_rule(const struct line *l)
+{
+	if (l->nf < 14 || !relevant(l->f[11], l->len[11]) ||
+	    is(l, 14, "0") || is(l, 14, "-"))
+		return 0;
+	return RULE_TLS_FAIL;
+}
+
+static void
+tls_block(struct buf *b, const struct line *l)
+{
+	buf_adds(b, "Rule:        tls-fail\nReport:      ");
+	put(b, l, 6);
+	buf_addc(b, ' ');
+	put(b, l, 7);
+	buf_adds(b, "\nPeriod:      ");
+	put(b, l, 8);
+	buf_adds(b, " to ");
+	put(b, l, 9);
+	buf_adds(b, "\nPolicy:      ");
+	put(b, l, 10);
+	buf_adds(b, " for ");
+	put(b, l, 11);
+	buf_adds(b, "\nMX hosts:    ");
+	put(b, l, 12);
+	buf_adds(b, "\nSessions:    ");
+	put(b, l, 13);
+	buf_adds(b, " successful, ");
+	put(b, l, 14);
+	buf_adds(b, " failed\n");
+}
+
+/* A tlsfail line under a tls line that matched. */
+static void
+tlsfail_item(struct buf *b, const struct line *l)
+{
+	buf_adds(b, "Failure:     ");
+	put(b, l, 11);
+	buf_adds(b, ", ");
+	put(b, l, 15);
+	buf_adds(b, is(l, 15, "1") ? " session" : " sessions");
+	buf_adds(b, ", from ");
+	put(b, l, 12);
+	buf_adds(b, " to ");
+	put(b, l, 13);
+	buf_adds(b, " (");
+	put(b, l, 14);
+	buf_adds(b, ")\n");
+}
+
 static void
 record_block(struct buf *b, unsigned int rule, const struct line *l)
 {
@@ -191,7 +243,7 @@ alert_check(const struct buf *out, const char *verdict, struct buf *names,
 	struct line	 l, byrecord, byfail;
 	const char	*p, *end = out->p + out->len, *eol;
 	unsigned int	 matched = 0, rule;
-	int		 i;
+	int		 i, intls = 0;
 
 	if (strcmp(verdict, "pass") != 0 &&
 	    (strcmp(verdict, "fail") == 0 || !conf.alert_unverified))
@@ -203,8 +255,16 @@ alert_check(const struct buf *out, const char *verdict, struct buf *names,
 			eol = end;
 		split(p, eol - p, &l);
 		rule = 0;
+		if (is(&l, 3, "tlsfail")) {
+			if (intls)
+				tlsfail_item(body, &l);
+			continue;
+		}
+		intls = 0;
 		if (is(&l, 3, "record"))
 			rule = record_rule(&l);
+		else if (is(&l, 3, "tls"))
+			rule = tls_rule(&l);
 		else if (is(&l, 3, "parsefail") && !is(&l, 5, "no-report"))
 			rule = RULE_PARSEFAIL;
 		if (rule == 0 || (rule & conf.noalert))
@@ -215,6 +275,11 @@ alert_check(const struct buf *out, const char *verdict, struct buf *names,
 			parsefail_block(body, &l);
 			if (!(matched & RULE_PARSEFAIL))
 				byfail = l;
+		} else if (rule == RULE_TLS_FAIL) {
+			tls_block(body, &l);
+			intls = 1;
+			if (!(matched & ~RULE_PARSEFAIL))
+				byrecord = l;
 		} else {
 			record_block(body, rule, &l);
 			if (!(matched & ~RULE_PARSEFAIL))

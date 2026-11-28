@@ -32,6 +32,7 @@
 struct sink {
 	struct results	*r;
 	struct dmarc	*x;
+	struct tlsrpt	*t;
 	struct fail	 f;
 	size_t		 total;
 	int		 required;	/* must be a report */
@@ -39,6 +40,7 @@ struct sink {
 	enum {
 		SNIFF,
 		DMARC,
+		TLSRPT,
 		IGNORED,
 		FAILED
 	} state;
@@ -85,15 +87,13 @@ sink_write(struct sink *s, const unsigned char *p, size_t n)
 			s->state = DMARC;
 			break;
 		} else if (*p == '{') {
-			/* TLS reports are read from phase 2 onwards. */
-			if (s->required)
-				sink_failf(s, "unknown-format", "tlsrpt");
-			else
-				s->state = IGNORED;
-			return -1;
+			s->t = tlsrpt_new(&s->f);
+			s->state = TLSRPT;
+			break;
 		} else {
 			if (s->required)
-				sink_failf(s, "unknown-format", "not xml");
+				sink_failf(s, "unknown-format",
+				    "not xml or json");
 			else
 				s->state = IGNORED;
 			return -1;
@@ -103,6 +103,11 @@ sink_write(struct sink *s, const unsigned char *p, size_t n)
 	}
 	if (s->state == DMARC && n > 0 &&
 	    dmarc_feed(s->x, (const char *)p, n) == -1) {
+		s->state = FAILED;
+		return -1;
+	}
+	if (s->state == TLSRPT && n > 0 &&
+	    tlsrpt_feed(s->t, (const char *)p, n) == -1) {
 		s->state = FAILED;
 		return -1;
 	}
@@ -119,8 +124,13 @@ sink_close(struct sink *s)
 	if (s->state == DMARC && s->f.reason == NULL &&
 	    dmarc_end(s->x, s->r) == -1)
 		s->state = FAILED;
+	if (s->state == TLSRPT && s->f.reason == NULL &&
+	    tlsrpt_end(s->t, s->r) == -1)
+		s->state = FAILED;
 	if (s->x != NULL)
 		dmarc_free(s->x);
+	if (s->t != NULL)
+		tlsrpt_free(s->t);
 	if (s->f.reason != NULL) {
 		buf_adds(b, "parsefail");
 		field_adds(b, s->f.reason);
@@ -353,7 +363,8 @@ unzip(const unsigned char *p, size_t n, struct results *r)
 		sink_open(&s, r, named_report(c + 46, nl));
 		member(p + data, csize, usize, method, crc, &s);
 		sink_close(&s);
-		if (s.state == DMARC || s.state == FAILED)
+		if (s.state == DMARC || s.state == TLSRPT ||
+		    s.state == FAILED)
 			found++;
 	}
 	if (found == 0)

@@ -13,7 +13,10 @@ reporter.example, with addresses from the RFC 5737 and RFC 3849
 documentation ranges.  The base report has one record, from
 192.0.2.25, count 3, passing DMARC, with two DKIM results (selector
 regress-ed25519 failing, regress-rsa passing) and one SPF result.
-Only the p2x, d and a cases are signed, apart from a11.  The others
+The TLS cases start instead from a small TLS report from
+reporter.example: one sts policy for example.com, MX mx.example.com.
+Only the p2x (but for the p26 to p28 TLS cases), d and a cases are
+signed, apart from a11.  The others
 have no signature, so their verdict is none.  A case with a name.conf
 runs with that configuration instead.
 
@@ -56,6 +59,18 @@ The IDs in brackets are the test cases in the specification.
   p24-ed25519         a valid ed25519-sha256 signature: pass (TC-P24)
   p25-dates           a period from 1795737599 to 1795737600 (TC-P25)
 
+  p17-tls-gzip        a TLS report as RFC 8460 sends it: multipart/report
+                      with gzipped JSON, successes only (TC-P17)
+  p18-tls-failures    plain JSON with three failure details, one with
+                      an IPv6 address in capitals and one with only a
+                      result type and a count (TC-P18)
+  p19-tls-mx          mx-host as a string in capitals, as an array, and
+                      as an empty array (TC-P19)
+  p26-tls-times       times with an offset and a fraction, a BOM, \u
+                      escapes with a surrogate pair, no contact-info
+  p27-tls-zip         the report as a .json member of a zip
+  p28-tls-no-policies an empty policies array: a report line only
+
   f01-no-report       spam with no attachment, and a Message-ID with
                       a tab and UTF-8 in it (TC-F01, TC-P16)
   f04-truncated-gzip  gzip with its last 40 bytes gone (TC-F04)
@@ -76,6 +91,18 @@ The IDs in brackets are the test cases in the specification.
   f13-zip-plain-text  application/zip holding plain text (TC-F13)
   f13-zip-no-report   a zip whose only member is readme.txt
   f13-gzip-plain-text gzip holding plain text
+  f10-tls-no-report-id   a TLS report with no report-id
+  f10-tls-no-policies    no policies member
+  f10-tls-no-domain      a policy with no policy-domain
+  f11-tls-bad-count      total-failure-session-count -1
+  f11-tls-string-count   a session count as a string
+  f11-tls-bad-ip      sending-mta-ip 198.51.100.300
+  f11-tls-bad-date    an end-datetime of 29 February 2026
+  f12-bad-json        an array starting with a comma (TC-F12)
+  f12-json-control    a raw control character in a string
+  f12-json-deep       arrays nested forty deep
+  f12-json-trailing   a second document after the first
+  f12-json-truncated  gzipped JSON with its end cut off: bad-gzip
 
   d01-simple          simple/simple canonicalisation, with a key
                       record in two strings: pass
@@ -128,6 +155,11 @@ The IDs in brackets are the test cases in the specification.
   a14-truncated-gzip  f04 signed: a parsefail alert (TC-A14)
   a14-no-report       f01 signed as reporter.example: no alert, since
                       no-report never alerts (TC-A14)
+  a13-tls-fail        signed, with failed sessions for example.com
+                      and for example.org: one tls-fail alert, for
+                      example.com only (TC-A13)
+  a13-tls-other       failed sessions for example.org only: no alert
+  a13-tls-zero        none failed for mail.example.com: no alert
   a17-mixed           a failing own record and a truncated gzip part:
                       one alert for both, its subject naming the report
 

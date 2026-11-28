@@ -1,0 +1,83 @@
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=reporter.example;
+ i=@reporter.example; q=dns/txt; s=split; t=1795905291; h=from : to :
+ subject : date : message-id : mime-version : content-type;
+ bh=Ltn3SytM1T/9hzitAa4ncvOrkyft4sqslzeSPeqDTlo=;
+ b=kAFXQGbfCoeit+4Pnb2bodogFzENQhizzsQtXXZKTHVharEiTPZtB0ku0TxuIskFL6bXR
+ GOaAmXEkJBW40Qdkdms/Oy3cXgxI05/t65VsteeAJPlz8QvqY8UkOP1G866MNQdPhG4fP2I
+ 5xn8eoIVYkgd0aIYPVkw95z4yt2/eitOk+Zpd025ShqLXjv5yNfccw6Gu3lNgSfkh6yNz8U
+ tMWO4FYXK8IKuxiEtXBvt8T+iuqd135o3MtDAKKAdiCd5M28GUPdQGqomlv+EIWO8Xcf12a
+ wRw0J1sZMJUB6rl4/RlEhCl7hy3NvacUx+PyQBg9uyqiDbxcseJDJQLvuuSg==
+From: TLS Reporting <tlsrpt@reporter.example>
+To: reports@example.com
+Subject: Report Domain: example.com Submitter: reporter.example Report-ID: <a13@reporter.example>
+Date: Sat, 28 Nov 2026 06:00:00 +0000
+Message-ID: <a13@reporter.example>
+MIME-Version: 1.0
+TLS-Report-Domain: example.com
+TLS-Report-Submitter: reporter.example
+Content-Type: application/tlsrpt+json
+Content-Transfer-Encoding: 7bit
+
+{
+  "organization-name": "reporter.example",
+  "date-range": {
+    "start-datetime": "2026-11-26T00:00:00Z",
+    "end-datetime": "2026-11-26T23:59:59Z"
+  },
+  "contact-info": "tlsrpt@reporter.example",
+  "report-id": "a13",
+  "policies": [
+    {
+      "policy": {
+        "policy-type": "sts",
+        "policy-string": [
+          "version: STSv1",
+          "mode: enforce",
+          "max_age: 86400"
+        ],
+        "policy-domain": "example.com",
+        "mx-host": [
+          "mx.example.com"
+        ]
+      },
+      "summary": {
+        "total-successful-session-count": 120,
+        "total-failure-session-count": 3
+      },
+      "failure-details": [
+        {
+          "result-type": "certificate-expired",
+          "sending-mta-ip": "198.51.100.9",
+          "receiving-mx-hostname": "mx.example.com",
+          "receiving-ip": "192.0.2.25",
+          "failed-session-count": 2
+        },
+        {
+          "result-type": "sts-webpki-invalid",
+          "sending-mta-ip": "198.51.100.9",
+          "receiving-mx-hostname": "mx.example.com",
+          "receiving-ip": "192.0.2.26",
+          "failed-session-count": 1
+        }
+      ]
+    },
+    {
+      "policy": {
+        "policy-type": "sts",
+        "policy-string": [
+          "version: STSv1",
+          "mode: enforce",
+          "max_age: 86400"
+        ],
+        "policy-domain": "example.org",
+        "mx-host": [
+          "mx.example.com"
+        ]
+      },
+      "summary": {
+        "total-successful-session-count": 50,
+        "total-failure-session-count": 9
+      }
+    }
+  ]
+}

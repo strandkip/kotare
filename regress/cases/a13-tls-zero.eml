@@ -1,0 +1,49 @@
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=reporter.example;
+ i=@reporter.example; q=dns/txt; s=split; t=1795905291; h=from : to :
+ subject : date : message-id : mime-version : content-type;
+ bh=XbQ9juaiNwKdtpnU+ZG3vnnr2JBgDhE5Cizn7JRd5+g=;
+ b=Q78jRXHJf1nWmne60oRfTfF4BT56U9JzJL97hEwPQUEjMghqVhjKHzdjjiKgAY2b10ZSY
+ 2ZHj2kGWkbQQt70FGvtUn6rn07hgh8UyiOOWEo8stXUU0XKSA+mS6UyqbD69gI7Mr/3b48S
+ sA+1ySxB/FFaHaD1hacTbSNV1Y+6dGMAfvbWV3f520ond/RbWDiioafmZVCN+x0mdZu7TCy
+ Z2HetvIMPv7hMqRHAnMFXjrDhuObK1B6Cnx0lC0bCS80F/owjPvtVRj25/RPLOk0JI4e2Co
+ NWxLVB9OvVc3a6B8aNL2T0VhFbSow7wGz0mVwGs2CPP8JlaygGywPmuUR5kA==
+From: TLS Reporting <tlsrpt@reporter.example>
+To: reports@example.com
+Subject: Report Domain: example.com Submitter: reporter.example Report-ID: <a13z@reporter.example>
+Date: Sat, 28 Nov 2026 06:00:00 +0000
+Message-ID: <a13z@reporter.example>
+MIME-Version: 1.0
+TLS-Report-Domain: example.com
+TLS-Report-Submitter: reporter.example
+Content-Type: application/tlsrpt+json
+Content-Transfer-Encoding: 7bit
+
+{
+  "organization-name": "reporter.example",
+  "date-range": {
+    "start-datetime": "2026-11-26T00:00:00Z",
+    "end-datetime": "2026-11-26T23:59:59Z"
+  },
+  "contact-info": "tlsrpt@reporter.example",
+  "report-id": "a13z",
+  "policies": [
+    {
+      "policy": {
+        "policy-type": "sts",
+        "policy-string": [
+          "version: STSv1",
+          "mode: enforce",
+          "max_age: 86400"
+        ],
+        "policy-domain": "mail.example.com",
+        "mx-host": [
+          "mx.example.com"
+        ]
+      },
+      "summary": {
+        "total-successful-session-count": 50,
+        "total-failure-session-count": 0
+      }
+    }
+  ]
+}
