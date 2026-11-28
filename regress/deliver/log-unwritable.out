@@ -1,0 +1,6 @@
+== exit 75
+== stderr
+kotare: @DIR@/missing/log: No such file or directory
+== log
+== quarantine
+== ping

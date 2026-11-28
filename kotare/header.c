@@ -14,11 +14,9 @@
  * OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
  */
 
-#include <err.h>
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
-#include <sysexits.h>
 
 #include "kotare.h"
 
@@ -120,7 +118,7 @@ header_fields(const char *p, size_t n, struct hfield **out)
 			cap = cap ? cap * 2 : 16;
 			f = reallocarray(f, cap, sizeof(*f));
 			if (f == NULL)
-				err(EX_TEMPFAIL, NULL);
+				fatal(NULL);
 		}
 		f[nf].p = p + start;
 		f[nf].len = eol - start;

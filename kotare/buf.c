@@ -14,13 +14,11 @@
  * OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
  */
 
-#include <err.h>
 #include <stdarg.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sysexits.h>
 #include <vis.h>
 
 #include "kotare.h"
@@ -33,7 +31,7 @@ xmalloc(size_t n)
 	void	*p;
 
 	if ((p = malloc(n)) == NULL)
-		err(EX_TEMPFAIL, NULL);
+		fatal(NULL);
 	return p;
 }
 
@@ -43,7 +41,7 @@ xstrdup(const char *s)
 	char	*p;
 
 	if ((p = strdup(s)) == NULL)
-		err(EX_TEMPFAIL, NULL);
+		fatal(NULL);
 	return p;
 }
 
@@ -59,11 +57,11 @@ buf_add(struct buf *b, const void *p, size_t n)
 		cap = b->cap ? b->cap : 256;
 		while (n > cap - b->len) {
 			if (cap > SIZE_MAX / 2)
-				errx(EX_TEMPFAIL, "buffer too large");
+				fatalx("buffer too large");
 			cap *= 2;
 		}
 		if ((np = realloc(b->p, cap)) == NULL)
-			err(EX_TEMPFAIL, NULL);
+			fatal(NULL);
 		b->p = np;
 		b->cap = cap;
 	}

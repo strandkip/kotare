@@ -13,8 +13,9 @@ reporter.example, with addresses from the RFC 5737 and RFC 3849
 documentation ranges.  The base report has one record, from
 192.0.2.25, count 3, passing DMARC, with two DKIM results (selector
 regress-ed25519 failing, regress-rsa passing) and one SPF result.
-Only the p2x and d cases are signed.  The others have no signature,
-so their verdict is none.
+Only the p2x, d and a cases are signed, apart from a11.  The others
+have no signature, so their verdict is none.  A case with a name.conf
+runs with that configuration instead.
 
 The IDs in brackets are the test cases in the specification.
 
@@ -100,6 +101,35 @@ The IDs in brackets are the test cases in the specification.
   o01-long-fields     fields over 1,024 bytes and a record line over
                       4,096, cut as the specification says: the DKIM
                       results go first
+
+  a01-own-pass        signed, own, passing everything: no alert
+                      (TC-A01)
+  a02-own-dkim        signed, own, DKIM fail and SPF pass: own-dkim
+                      (TC-A02)
+  a03-own-fail        both failing: own-fail (TC-A03)
+  a04-own-spf         SPF failing, DKIM passing: own-spf (TC-A04)
+  a05-forwarded       from 203.0.113.5 with a pass for a dkim entry:
+                      forwarded, no alert (TC-A05)
+  a06-foreign         from 203.0.113.9, failing: foreign, no alert
+                      (TC-A06)
+  a07-subdomain       own and failing, header From mail.example.com:
+                      relevant, so an alert (TC-A07)
+  a08-unconfigured    own and failing, header From example.org: not
+                      relevant, no alert (TC-A08)
+  a09-twenty          twenty failing own records: one alert line
+                      (TC-A09)
+  a10-no-alert        a02 again with no alert own-dkim, in
+                      a10-no-alert.conf: no alert (TC-A10)
+  a11-unsigned        own and failing, unsigned: no alert (TC-A11)
+  a11-unverified      the same with alert unverified, in
+                      a11-unverified.conf: an alert (TC-A11)
+  a12-signature-fails own and failing, with a count changed after
+                      signing: rejected only (TC-A12)
+  a14-truncated-gzip  f04 signed: a parsefail alert (TC-A14)
+  a14-no-report       f01 signed as reporter.example: no alert, since
+                      no-report never alerts (TC-A14)
+  a17-mixed           a failing own record and a truncated gzip part:
+                      one alert for both, its subject naming the report
 
   c01-classes         nine records, unsigned, one per way of being
                       classed: inside 192.0.2.24/29 and

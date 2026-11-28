@@ -24,6 +24,10 @@
 
 #define CONF_FILE	"/etc/kotare.conf"
 #define LOG_FILE	"/var/log/kotare"
+#define SENDMAIL	"/usr/sbin/sendmail"
+
+#define SENDMAIL_TIMEOUT 120	/* seconds for sendmail to take a mail */
+#define PING_TIMEOUT	30	/* seconds for the ping command */
 
 #define FIELD_MAX	1024	/* bytes in one encoded field */
 #define LINE_MAX_K	4096	/* bytes in one line, newline included */
@@ -116,6 +120,37 @@ struct conf {
 };
 
 extern struct conf	 conf;
+
+/* alert.c */
+int	 alert_check(const struct buf *, const char *, struct buf *,
+	    struct buf *, struct buf *);
+
+/* deliver.c */
+void	 deliver_open(void);
+void	 deliver_log(const struct buf *);
+char	*deliver_quarantine(const char *, const char *, const char *,
+	    size_t);
+int	 deliver_mail(const char *, const char *, size_t);
+void	 deliver_ping(void);
+const char *deliver_ping_path(void);
+const char *deliver_sendmail_path(void);
+
+/* kotare.c */
+#ifdef KOTARE_REGRESS
+int	 regress_fault(const char *);
+#endif
+
+/* log.c */
+void	 log_init(int);
+void	 log_plain(const char *);
+void	 log_warn(const char *, ...)
+	    __attribute__((__format__ (printf, 1, 2)));
+void	 log_warnx(const char *, ...)
+	    __attribute__((__format__ (printf, 1, 2)));
+void	 fatal(const char *, ...)
+	    __attribute__((__format__ (printf, 1, 2), __noreturn__));
+void	 fatalx(const char *, ...)
+	    __attribute__((__format__ (printf, 1, 2), __noreturn__));
 
 /* parse.y */
 int	 conf_read(const char *);

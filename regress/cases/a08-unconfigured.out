@@ -1,0 +1,2 @@
+kotare/1	2026-11-28T12:00:00Z	report	cfbcd52ffaee5d3d	dmarc	reporter.example	a08	2026-11-26T00:00:00Z	2026-11-26T23:59:59Z	dmarc@reporter.example	example.com	reject	quarantine	none	r	s	1	pass	reporter.example
+kotare/1	2026-11-28T12:00:00Z	record	cfbcd52ffaee5d3d	dmarc	reporter.example	a08	2026-11-26T00:00:00Z	2026-11-26T23:59:59Z	192.0.2.25	3	none	fail	fail	example.org	-	-	-	example.org/mfrom/fail	own

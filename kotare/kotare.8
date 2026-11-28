@@ -40,10 +40,95 @@ reports in it, and turns them into lines of the
 .Sq kotare/1
 event log.
 .Pp
-Delivery mode, with no options, is not yet written: it defers every
-message, so that
+In delivery mode, with neither
+.Fl n
+nor
+.Fl t ,
+.Nm
+reads and checks its configuration, opens the event log, and then
+restricts itself with
+.Xr unveil 2
+and
+.Xr pledge 2
+before reading the message.
+Once the message is parsed:
+.Bl -enum
+.It
+Mail with no report in it is passed on to the
+.Ic forward to
+address, unchanged but for a leading
+.Ql X-Kotare: no-report
+header field, unless
+.Ic no forward
+is set.
+.It
+If a report part failed to parse and
+.Ic quarantine
+is set, the message is kept there as
+.Pa <ingest time>-<copy>-<pid>.eml ,
+mode 0600, and the file is named in the
+.Sq parsefail
+line.
+A message that failed only for being too large is not kept, since
+.Nm
+holds no more than the first
+.Ic limit message
+bytes of it.
+.It
+The message's lines are appended to the event log in one
+.Xr write 2
+under an exclusive
+.Xr flock 2 ,
+or sent to
+.Xr syslogd 8
+one line at a time.
+.It
+If an alert rule matched, one alert mail is sent, then one
+.Sq alert
+line is written.
+.It
+If
+.Ic ping
+is set and a report line was written, the ping command is run, for at
+most 30 seconds.
+.El
+.Pp
+Mail is handed to
+.Pa /usr/sbin/sendmail
+.Fl oi .
+A failure to forward, to quarantine or to write the log makes
+.Nm
+exit 75, so that
 .Xr smtpd 8
-keeps it queued.
+keeps the message and tries again later; consumers of the log drop the
+duplicate lines a retry may write.
+A failed alert mail or ping is reported but changes nothing: the alert
+line then says
+.Sq send-failed .
+.Nm
+reports its own errors to standard error and to
+.Xr syslogd 8 ,
+facility mail, priority err.
+.Pp
+The alert rules, checked against each message:
+.Bl -tag -width parsefail
+.It own-fail
+A record of class own whose header From domain is one of the
+configured domains or under one, with neither DKIM nor SPF evaluated
+as pass.
+.It own-dkim
+The same, with DKIM not pass and SPF pass.
+.It own-spf
+The same, with SPF not pass and DKIM pass.
+.It parsefail
+A parse failure for any reason but no-report.
+.El
+.Pp
+Only a message whose DKIM verdict is pass can raise an alert, unless
+.Ic alert unverified
+is set; a message whose signature fails never can.
+Each rule can be turned off with
+.Ic no alert .
 .Pp
 The options are as follows:
 .Bl -tag -width Ds
@@ -62,8 +147,8 @@ and exit.
 .It Fl t
 Test mode.
 Read one message from standard input and write its event lines to
-standard output.
-Nothing is logged, mailed or written anywhere else.
+standard output, including the alert line, if any.
+Nothing is logged, mailed, quarantined, forwarded or run.
 .It Fl k Ar keyfile
 With
 .Fl t
@@ -139,14 +224,25 @@ otherwise.
 SMTP TLS reports are refused as
 .Sq unknown-format .
 .Sh FILES
-.Bl -tag -width /etc/kotare.conf -compact
+.Bl -tag -width /usr/sbin/sendmail -compact
 .It Pa /etc/kotare.conf
+The configuration.
+.It Pa /var/log/kotare
+The event log, by default.
+.It Pa /usr/sbin/sendmail
+Takes alert and forwarded mail.
 .El
 .Sh EXIT STATUS
 In delivery mode
 .Nm
-exits 75
-.Pq Dv EX_TEMPFAIL .
+exits 0 once the message is dealt with, parse failures included, and
+75
+.Pq Dv EX_TEMPFAIL
+if it should be tried again: the configuration is not valid, or the
+log, the quarantine or forwarding failed.
+No other status is possible, since
+.Xr smtpd 8
+would bounce the report.
 With
 .Fl n
 it exits 0 if the configuration is valid and 1 if not.
@@ -154,6 +250,23 @@ With
 .Fl t
 it exits 0 if no line is a parse failure, 1 if one is, and 75 if the
 configuration is invalid or on an internal error.
+.Sh EXAMPLES
+In
+.Xr smtpd.conf 5 :
+.Bd -literal -offset indent
+action "kotare" mda "/usr/local/libexec/kotare" user "_kotare" \e
+	alias <aliases>
+match from any for domain "example.org" rcpt-to "reports@example.org" \e
+	action "kotare"
+.Ed
+.Pp
+The
+.Ic alias
+option needs a table that maps the reports address to a user, for
+example
+.Ql reports: _kotare
+in
+.Pa /etc/mail/aliases .
 .Sh SEE ALSO
 .Xr kotare.conf 5 ,
 .Xr smtpd.conf 5 ,

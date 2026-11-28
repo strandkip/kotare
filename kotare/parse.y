@@ -22,13 +22,11 @@
 #include <arpa/inet.h>
 
 #include <ctype.h>
-#include <err.h>
 #include <errno.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sysexits.h>
 #include <unistd.h>
 
 #include "kotare.h"
@@ -133,7 +131,7 @@ statement	: DOMAIN STRING			{ add_domain($2); }
 			n = strcspn($2, " \t");
 			first = strndup($2, n);
 			if (first == NULL)
-				err(EX_TEMPFAIL, NULL);
+				fatal(NULL);
 			if (first[0] != '/')
 				yyerror("ping: %s is not an absolute path",
 				    first);
@@ -208,6 +206,8 @@ void
 yyerror(const char *fmt, ...)
 {
 	va_list	ap;
+	char	msg[1024];
+	int	n;
 
 	if (strcmp(fmt, "syntax error") == 0) {
 		/* The lexer has already said what is wrong. */
@@ -219,11 +219,13 @@ yyerror(const char *fmt, ...)
 		}
 	}
 	errors++;
-	fprintf(stderr, "%s:%d: ", path, stmtline);
+	n = snprintf(msg, sizeof(msg), "%s:%d: ", path, stmtline);
+	if (n < 0 || (size_t)n >= sizeof(msg))
+		n = 0;
 	va_start(ap, fmt);
-	vfprintf(stderr, fmt, ap);
+	vsnprintf(msg + n, sizeof(msg) - n, fmt, ap);
 	va_end(ap);
-	fputc('\n', stderr);
+	log_plain(msg);
 }
 
 /*
@@ -345,7 +347,7 @@ add_domain(char *s)
 	conf.domains = reallocarray(conf.domains, conf.ndomains + 1,
 	    sizeof(*conf.domains));
 	if (conf.domains == NULL)
-		err(EX_TEMPFAIL, NULL);
+		fatal(NULL);
 	conf.domains[conf.ndomains++] = s;
 }
 
@@ -384,7 +386,7 @@ add_source(char *s)
 	conf.sources = reallocarray(conf.sources, conf.nsources + 1,
 	    sizeof(*conf.sources));
 	if (conf.sources == NULL)
-		err(EX_TEMPFAIL, NULL);
+		fatal(NULL);
 	conf.sources[conf.nsources++] = src;
 }
 
@@ -412,7 +414,7 @@ add_dkim(char *d, char *sel)
 	conf.dkims = reallocarray(conf.dkims, conf.ndkims + 1,
 	    sizeof(*conf.dkims));
 	if (conf.dkims == NULL)
-		err(EX_TEMPFAIL, NULL);
+		fatal(NULL);
 	conf.dkims[conf.ndkims].domain = d;
 	conf.dkims[conf.ndkims].selector = sel;
 	conf.ndkims++;
@@ -521,7 +523,7 @@ conf_read(const char *file)
 	errors = lexerr = midline = 0;
 	seen = 0;
 	if ((fp = fopen(file, "r")) == NULL) {
-		warn("%s", file);
+		log_warn("%s", file);
 		return -1;
 	}
 	yyparse();

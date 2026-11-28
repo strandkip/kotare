@@ -14,11 +14,9 @@
  * OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
  */
 
-#include <err.h>
 #include <stdint.h>
 #include <string.h>
 #include <strings.h>
-#include <sysexits.h>
 #include <zlib.h>
 
 #include "kotare.h"
@@ -141,7 +139,7 @@ gunzip(const unsigned char *p, size_t n, struct sink *s)
 
 	memset(&z, 0, sizeof(z));
 	if (inflateInit2(&z, 15 + 16) != Z_OK)
-		errx(EX_TEMPFAIL, "inflateInit2 failed");
+		fatalx("inflateInit2 failed");
 	z.next_in = (unsigned char *)p;
 	z.avail_in = n;
 	for (;;) {
@@ -163,7 +161,7 @@ gunzip(const unsigned char *p, size_t n, struct sink *s)
 		if (ret == Z_OK)
 			continue;
 		if (ret == Z_MEM_ERROR)
-			errx(EX_TEMPFAIL, "inflate: out of memory");
+			fatalx("inflate: out of memory");
 		sink_failf(s, "bad-gzip", ret == Z_BUF_ERROR ? "truncated" :
 		    z.msg != NULL ? z.msg : "corrupt");
 		break;
@@ -222,7 +220,7 @@ member(const unsigned char *d, uint32_t csize, uint32_t usize, int method,
 	} else {
 		memset(&z, 0, sizeof(z));
 		if (inflateInit2(&z, -15) != Z_OK)
-			errx(EX_TEMPFAIL, "inflateInit2 failed");
+			fatalx("inflateInit2 failed");
 		z.next_in = (unsigned char *)d;
 		z.avail_in = csize;
 		for (;;) {
@@ -241,7 +239,7 @@ member(const unsigned char *d, uint32_t csize, uint32_t usize, int method,
 			if (ret == Z_OK)
 				continue;
 			if (ret == Z_MEM_ERROR)
-				errx(EX_TEMPFAIL, "inflate: out of memory");
+				fatalx("inflate: out of memory");
 			sink_failf(s, "bad-zip", ret == Z_BUF_ERROR ?
 			    "truncated" : z.msg != NULL ? z.msg : "corrupt");
 			inflateEnd(&z);

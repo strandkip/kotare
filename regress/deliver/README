@@ -1,0 +1,52 @@
+Delivery-mode cases for kotare, run by ../deliver.sh.
+
+Each case is name.conf, its configuration, with @DIR@ for the scratch
+directory; name.in, the message it is given; name.env, if there is
+one, variables for kotare and the stubs; and name.out, everything that
+happened: the exit status, standard error, the log, each mail handed
+to the sendmail stub, the quarantine, and the ping.  The ingest time
+is fixed with -T, and keys come from ../keys with -k: both are allowed
+outside test mode only in regress builds, made with -DKOTARE_REGRESS,
+which also take the sendmail path from KOTARE_SENDMAIL and the fault
+hooks from KOTARE_FAULT.
+
+  forward             spam: a parsefail line, and the message passed
+                      on with X-Kotare: no-report (TC-F01)
+  forward-to          the same, to a forward to address
+  no-forward          no forward: the parsefail line only (TC-F02)
+  forward-fails       the sendmail stub failing: exit 75, nothing
+                      logged (TC-F03)
+  alert               an own-dkim alert: the mail and the alert line
+                      (TC-A02)
+  alert-twenty        twenty failing records, one mail (TC-A09)
+  alert-send-fails    the sendmail stub failing: an alert line saying
+                      send-failed, exit 0 (TC-A15)
+  alert-mixed         a failing record and a broken part, quarantined:
+                      one mail with both
+  rejected            a signature that fails: one rejected line, no
+                      mail (TC-A12)
+  quarantine          a truncated gzip, quarantined: the file, mode
+                      0600, named in the parsefail line and the mail
+                      (TC-O07)
+  quarantine-no-report  spam is never quarantined
+  log-unwritable      the log in a directory that does not exist:
+                      exit 75 (TC-F16)
+  short-write         a short write to the log (fault hook): exit 75
+                      (TC-F18)
+  parser-crash        the parser child aborting (fault hook):
+                      parser-died, exit 0 (TC-F14)
+  parser-hang         the child hanging, with a one-second timeout:
+                      parser-timeout, exit 0 (TC-F15)
+  bad-conf            an unknown keyword: exit 75 and the error
+                      reported (TC-F17)
+  ping                a report: the ping runs, with its arguments
+                      (TC-O09)
+  ping-spam           spam: no ping
+  ping-parsefail      a parse failure only: no ping
+  ping-fails          the ping exiting 3: reported, exit 0
+  ping-hangs          the ping hanging, with a one-second timeout:
+                      killed, exit 0
+
+A quarantine directory that is not writable (TC-O08) needs a user
+other than root, so it is left to the end-to-end tests.  Syslog mode
+is checked on OpenBSD (TC-O04).

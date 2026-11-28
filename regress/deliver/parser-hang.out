@@ -1,0 +1,6 @@
+== exit 0
+== stderr
+== log
+kotare/1	2026-11-28T12:00:00Z	parsefail	2fea86119af450b5	parser-timeout	-	1836	<a03@reporter.example>	dmarc@reporter.example	-
+== quarantine
+== ping
