@@ -1,0 +1,8 @@
+== exit 0
+== stderr
+== log
+kotare/1	2026-11-28T12:00:00Z	report	93676f9fa2b225da	dmarc	reporter.example	a01	2026-11-26T00:00:00Z	2026-11-26T23:59:59Z	dmarc@reporter.example	example.com	reject	quarantine	none	r	s	1	pass	reporter.example
+kotare/1	2026-11-28T12:00:00Z	record	93676f9fa2b225da	dmarc	reporter.example	a01	2026-11-26T00:00:00Z	2026-11-26T23:59:59Z	192.0.2.25	3	none	pass	pass	example.com	-	-	example.com/regress-rsa/pass	example.com/mfrom/pass	own
+== quarantine
+== ping
+ran: one two

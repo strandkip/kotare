@@ -1,0 +1,33 @@
+== exit 0
+== stderr
+== log
+kotare/1	2026-11-28T12:00:00Z	report	f29c3c266efdadd4	dmarc	reporter.example	a17	2026-11-26T00:00:00Z	2026-11-26T23:59:59Z	dmarc@reporter.example	example.com	reject	quarantine	none	r	s	1	pass	reporter.example
+kotare/1	2026-11-28T12:00:00Z	record	f29c3c266efdadd4	dmarc	reporter.example	a17	2026-11-26T00:00:00Z	2026-11-26T23:59:59Z	192.0.2.25	3	none	fail	fail	example.com	-	-	-	example.com/mfrom/fail	own
+kotare/1	2026-11-28T12:00:00Z	parsefail	f29c3c266efdadd4	bad-gzip	truncated	1892	<a17@reporter.example>	dmarc@reporter.example	@DIR@/q/2026-11-28T12:00:00Z-f29c3c266efdadd4-PID.eml
+kotare/1	2026-11-28T12:00:00Z	alert	f29c3c266efdadd4	own-fail,parsefail	postmaster@example.com	own-fail,parsefail in reporter.example report a17
+== mail.1
+args: -oi -- postmaster@example.com
+To: postmaster@example.com
+Subject: kotare: own-fail,parsefail in reporter.example report a17
+Auto-Submitted: auto-generated
+Content-Type: text/plain; charset=us-ascii
+
+Rule:        own-fail
+Report:      reporter.example a17
+Period:      2026-11-26T00:00:00Z to 2026-11-26T23:59:59Z
+Header From: example.com
+Source:      192.0.2.25, 3 messages, disposition none
+Evaluated:   DKIM fail, SPF fail
+DKIM:        -
+SPF:         example.com/mfrom/fail
+
+Rule:        parsefail
+Reason:      bad-gzip
+Detail:      truncated
+Size:        1892 bytes
+Message-ID:  <a17@reporter.example>
+From:        dmarc@reporter.example
+Quarantine:  @DIR@/q/2026-11-28T12:00:00Z-f29c3c266efdadd4-PID.eml
+== quarantine
+2026-11-28T12:00:00Z-f29c3c266efdadd4-PID.eml -rw-------
+== ping

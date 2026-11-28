@@ -1,0 +1,2 @@
+kotare/1	2026-11-28T12:00:00Z	report	189e732bfe0dedda	dmarc	reporter.example	a06	2026-11-26T00:00:00Z	2026-11-26T23:59:59Z	dmarc@reporter.example	example.com	reject	quarantine	none	r	s	1	pass	reporter.example
+kotare/1	2026-11-28T12:00:00Z	record	189e732bfe0dedda	dmarc	reporter.example	a06	2026-11-26T00:00:00Z	2026-11-26T23:59:59Z	203.0.113.9	3	none	fail	fail	example.com	-	-	-	example.com/mfrom/fail	foreign

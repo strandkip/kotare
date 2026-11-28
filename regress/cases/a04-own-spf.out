@@ -1,0 +1,3 @@
+kotare/1	2026-11-28T12:00:00Z	report	8179100732a4ec61	dmarc	reporter.example	a04	2026-11-26T00:00:00Z	2026-11-26T23:59:59Z	dmarc@reporter.example	example.com	reject	quarantine	none	r	s	1	pass	reporter.example
+kotare/1	2026-11-28T12:00:00Z	record	8179100732a4ec61	dmarc	reporter.example	a04	2026-11-26T00:00:00Z	2026-11-26T23:59:59Z	192.0.2.25	3	none	pass	fail	example.com	-	-	example.com/regress-rsa/pass	example.com/mfrom/fail	own
+kotare/1	2026-11-28T12:00:00Z	alert	8179100732a4ec61	own-spf	postmaster@example.com	own-spf in reporter.example report a04

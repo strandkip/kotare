@@ -1,0 +1,2 @@
+kotare/1	2026-11-28T12:00:00Z	report	dbbec709c6a86eac	dmarc	reporter.example	a10	2026-11-26T00:00:00Z	2026-11-26T23:59:59Z	dmarc@reporter.example	example.com	reject	quarantine	none	r	s	1	pass	reporter.example
+kotare/1	2026-11-28T12:00:00Z	record	dbbec709c6a86eac	dmarc	reporter.example	a10	2026-11-26T00:00:00Z	2026-11-26T23:59:59Z	192.0.2.25	3	none	fail	pass	example.com	-	-	example.com/regress-rsa/fail	example.com/mfrom/pass	own

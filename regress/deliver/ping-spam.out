@@ -1,0 +1,18 @@
+== exit 0
+== stderr
+== log
+kotare/1	2026-11-28T12:00:00Z	parsefail	2d3e449a92c2c35f	no-report	-	262	<f01\tf\303\251@spam.example>	dmarc@reporter.example	-
+== mail.1
+args: -oi -- postmaster@example.com
+X-Kotare: no-report
+From: Example Reporter <dmarc@reporter.example>
+To: reports@example.com
+Subject: Report domain: example.com Submitter: reporter.example
+Date: Sat, 28 Nov 2026 06:00:00 +0000
+Message-ID: <f01	fé@spam.example>
+MIME-Version: 1.0
+Content-Type: text/plain
+
+Buy now.
+== quarantine
+== ping

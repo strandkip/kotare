@@ -15,13 +15,11 @@
  */
 
 #include <ctype.h>
-#include <err.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
-#include <sysexits.h>
 
 #include <openssl/evp.h>
 #include <openssl/x509.h>
@@ -523,7 +521,7 @@ body_hash(const struct sig *s, const char *p, size_t n, unsigned char *md)
 
 	if ((bh.ctx = EVP_MD_CTX_new()) == NULL ||
 	    EVP_DigestInit_ex(bh.ctx, EVP_sha256(), NULL) != 1)
-		errx(EX_TEMPFAIL, "EVP_DigestInit_ex failed");
+		fatalx("EVP_DigestInit_ex failed");
 	bh.limited = s->has_l;
 	bh.left = s->l;
 	while (i < n) {
@@ -649,7 +647,7 @@ verify(const struct sig *s, EVP_PKEY *pk, const struct buf *data)
 	int		 ok;
 
 	if ((ctx = EVP_MD_CTX_new()) == NULL)
-		errx(EX_TEMPFAIL, "EVP_MD_CTX_new failed");
+		fatalx("EVP_MD_CTX_new failed");
 	if (s->alg == ALG_RSA) {
 		ok = EVP_DigestVerifyInit(ctx, NULL, EVP_sha256(), NULL,
 		    pk) == 1 &&

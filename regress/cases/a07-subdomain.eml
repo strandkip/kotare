@@ -1,0 +1,35 @@
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=reporter.example;
+ i=@reporter.example; q=dns/txt; s=split; t=1795903221; h=from : to :
+ subject : date : message-id : mime-version : content-type;
+ bh=R440OUOL6JFz4aPyAZpfOnN1v/qVrM6mF5d9QlZextI=;
+ b=DzJpy8W2P0zp2kcrAFWnZM2i8BvrvFy++vCG6LeQfXijj8sMy11DMAaUsnsjxljx7AiCR
+ r+zXoMOXePI8f7HG9VXJSnoaato3QFQZtKRp5oOSmKV9rqCnZAEnmYTjxnaOPVwFv1K81xT
+ RH5LCjcy7qJIpc7UcljigtRVE0Sq+/mHKtma6YhZlAcgK/xGs/eHfwwaLXF4KbpgwirlLWd
+ ULpkjqFkrh9Y938cDRtlLNncILL0VZyKKlgiweS19cLll5MeSLkpjuViMO51ZPFa+5p4oa2
+ 4NvQwUsNvFLBjXSOs5FNp8Ny0UIGO+rN1EpnOExJdAKwnRL05JxaGsgkBdzA==
+From: Example Reporter <dmarc@reporter.example>
+To: reports@example.com
+Subject: Report domain: example.com Submitter: reporter.example
+Date: Sat, 28 Nov 2026 06:00:00 +0000
+Message-ID: <a07@reporter.example>
+MIME-Version: 1.0
+Content-Type: text/xml
+Content-Transfer-Encoding: 7bit
+
+<?xml version="1.0" encoding="UTF-8"?>
+<feedback>
+  <version>1.0</version>
+  <report_metadata>
+    <org_name>reporter.example</org_name>
+    <email>dmarc@reporter.example</email>
+    <report_id>a07</report_id>
+    <date_range><begin>1795651200</begin><end>1795737599</end></date_range>
+  </report_metadata>
+  <policy_published><domain>example.com</domain><adkim>r</adkim><aspf>s</aspf><p>reject</p><sp>quarantine</sp><np>none</np><pct>100</pct></policy_published>
+  <record>
+    <row><source_ip>192.0.2.25</source_ip><count>3</count><policy_evaluated><disposition>none</disposition><dkim>fail</dkim><spf>fail</spf></policy_evaluated></row>
+    <identifiers><header_from>mail.example.com</header_from></identifiers>
+    <auth_results><spf><domain>mail.example.com</domain><scope>mfrom</scope><result>fail</result></spf></auth_results>
+  </record>
+</feedback>
+

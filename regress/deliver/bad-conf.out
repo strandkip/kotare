@@ -1,0 +1,7 @@
+== exit 75
+== stderr
+@DIR@/kotare.conf:14: unknown keyword frobnicate
+kotare: @DIR@/kotare.conf: configuration not valid
+== log
+== quarantine
+== ping

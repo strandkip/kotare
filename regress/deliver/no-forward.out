@@ -1,0 +1,6 @@
+== exit 0
+== stderr
+== log
+kotare/1	2026-11-28T12:00:00Z	parsefail	2d3e449a92c2c35f	no-report	-	262	<f01\tf\303\251@spam.example>	dmarc@reporter.example	-
+== quarantine
+== ping

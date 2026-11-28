@@ -93,7 +93,8 @@ message cannot.
 A message whose signature fails never alerts.
 .It Ic no alert Ar rule
 Turn off one alert rule: own-fail, own-dkim, own-spf, tls-fail or
-parsefail.
+parsefail, as described in
+.Xr kotare 8 .
 Every rule is on by default.
 .It Ic forward to Ar address
 Mail with no report in it is passed on to
@@ -162,11 +163,6 @@ alert to "postmaster@example.org"
 .Sh SEE ALSO
 .Xr kotare 8
 .Sh CAVEATS
-This version of
+The tls-fail rule has nothing to check until
 .Xr kotare 8
-has test mode only.
-It reads and checks every statement, and uses
-.Ic source ,
-.Ic dkim
-and the limits, but does not yet log, alert, forward, quarantine or
-ping.
+reads SMTP TLS reports.

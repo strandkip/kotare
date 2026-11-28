@@ -1,0 +1,18 @@
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=reporter.example;
+ i=@reporter.example; q=dns/txt; s=split; t=1795903221; h=from : to :
+ subject : date : message-id : mime-version : content-type;
+ bh=ciWRmLJfaA925COjOD8OtA29JVdvF6DIgR3iIKHuaWQ=;
+ b=gGaU/O3j1ffDqP/gtOg9bDmgxxExftW1IkEfGMbJz6PoCuJ4gavSxQRZLGEBX0BCdmCeU
+ 7BTT92tTTK+V2PaaYc4XhDLRQ1WXsI9H79sDrJAYCNt2cZ6vx1rxV/vAemfhjOY5H7XJp3m
+ QrvF0urufMurKdGOrt9hIp46OcXLj0c+Ol7St5KOMiOsz6/x0uVsWxDoZwJ94Pz/eNtRlIm
+ TeRvZY++VDzLH5m6CMV93hl3/v1kXsNqwT/s3IwJPyIhzGSTXwppO4HsRqZ6aCR6d92/xIv
+ HcgGm7THyWHn3FyyFSnT2QKyCKNYWzzjynMq2fhsl7kVsVTBQ/2K0G8GgWTA==
+From: Example Reporter <dmarc@reporter.example>
+To: reports@example.com
+Subject: Report domain: example.com Submitter: reporter.example
+Date: Sat, 28 Nov 2026 06:00:00 +0000
+Message-ID: <a14n@reporter.example>
+MIME-Version: 1.0
+Content-Type: text/plain
+
+Buy now.

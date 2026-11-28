@@ -1,0 +1,23 @@
+== exit 0
+== stderr
+== log
+kotare/1	2026-11-28T12:00:00Z	report	b9458f3ee30117b7	dmarc	reporter.example	a02	2026-11-26T00:00:00Z	2026-11-26T23:59:59Z	dmarc@reporter.example	example.com	reject	quarantine	none	r	s	1	pass	reporter.example
+kotare/1	2026-11-28T12:00:00Z	record	b9458f3ee30117b7	dmarc	reporter.example	a02	2026-11-26T00:00:00Z	2026-11-26T23:59:59Z	192.0.2.25	3	none	fail	pass	example.com	-	-	example.com/regress-rsa/fail	example.com/mfrom/pass	own
+kotare/1	2026-11-28T12:00:00Z	alert	b9458f3ee30117b7	own-dkim	postmaster@example.com	own-dkim in reporter.example report a02
+== mail.1
+args: -oi -- postmaster@example.com
+To: postmaster@example.com
+Subject: kotare: own-dkim in reporter.example report a02
+Auto-Submitted: auto-generated
+Content-Type: text/plain; charset=us-ascii
+
+Rule:        own-dkim
+Report:      reporter.example a02
+Period:      2026-11-26T00:00:00Z to 2026-11-26T23:59:59Z
+Header From: example.com
+Source:      192.0.2.25, 3 messages, disposition none
+Evaluated:   DKIM fail, SPF pass
+DKIM:        example.com/regress-rsa/fail
+SPF:         example.com/mfrom/pass
+== quarantine
+== ping

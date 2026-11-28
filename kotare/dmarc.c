@@ -20,13 +20,11 @@
 #include <arpa/inet.h>
 
 #include <ctype.h>
-#include <err.h>
 #include <expat.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sysexits.h>
 #include <time.h>
 
 #include "kotare.h"
@@ -378,7 +376,7 @@ dmarc_new(struct fail *f)
 	d->f = f;
 	d->want = -1;
 	if ((d->xp = XML_ParserCreateNS(NULL, ' ')) == NULL)
-		errx(EX_TEMPFAIL, "XML_ParserCreateNS failed");
+		fatalx("XML_ParserCreateNS failed");
 	XML_SetUserData(d->xp, d);
 	XML_SetElementHandler(d->xp, el_start, el_end);
 	XML_SetCharacterDataHandler(d->xp, chardata);

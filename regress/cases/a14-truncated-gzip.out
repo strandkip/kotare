@@ -1,0 +1,2 @@
+kotare/1	2026-11-28T12:00:00Z	parsefail	76b9cc5e052c5474	bad-gzip	truncated	1515	<a14@reporter.example>	dmarc@reporter.example	-
+kotare/1	2026-11-28T12:00:00Z	alert	76b9cc5e052c5474	parsefail	postmaster@example.com	parsefail bad-gzip from dmarc@reporter.example

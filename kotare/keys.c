@@ -15,11 +15,9 @@
  */
 
 #include <ctype.h>
-#include <err.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sysexits.h>
 
 #include "kotare.h"
 
@@ -63,7 +61,7 @@ keyfile_read(const char *path)
 	unsigned long	 lineno = 0;
 
 	if ((fp = fopen(path, "r")) == NULL) {
-		warn("%s", path);
+		log_warn("%s", path);
 		return -1;
 	}
 	use_file = 1;
@@ -103,7 +101,7 @@ keyfile_read(const char *path)
 		buf_addc(&data, '\0');
 		file = reallocarray(file, nfile + 1, sizeof(*file));
 		if (file == NULL)
-			err(EX_TEMPFAIL, NULL);
+			fatal(NULL);
 		file[nfile].name = xstrdup(name);
 		name_norm(file[nfile].name);
 		file[nfile].data = xstrdup(data.p);
@@ -114,7 +112,7 @@ keyfile_read(const char *path)
 	fclose(fp);
 	return 0;
 bad:
-	warnx("%s:%lu: expected name TXT \"data\"", path, lineno);
+	log_warnx("%s:%lu: expected name TXT \"data\"", path, lineno);
 	free(line);
 	buf_free(&data);
 	fclose(fp);

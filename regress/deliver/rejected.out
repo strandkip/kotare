@@ -1,0 +1,6 @@
+== exit 0
+== stderr
+== log
+kotare/1	2026-11-28T12:00:00Z	rejected	9c972b424222e181	dkim-fail	reporter.example	1742	<a12@reporter.example>	dmarc@reporter.example
+== quarantine
+== ping

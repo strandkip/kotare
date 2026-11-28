@@ -21,8 +21,9 @@
 #
 # For each case.eml, the expected lines are in expected/case.out and
 # the expected exit status in expected/case.status.  The configuration
-# is conffile, DKIM keys come from keyfile and the ingest time is
-# fixed, so the output is the same on every run and needs no network.
+# is expected/case.conf if there is one, conffile otherwise.  DKIM keys
+# come from keyfile and the ingest time is fixed, so the output is the
+# same on every run and needs no network.
 
 set -u
 
@@ -43,7 +44,9 @@ status=0
 for c in "$@"
 do
   name=$(basename "$c" .eml)
-  "$kotare" -t -f "$conf" -k "$keys" -T 2026-11-28T12:00:00Z \
+  cf=$conf
+  [ -f "$want/$name.conf" ] && cf=$want/$name.conf
+  "$kotare" -t -f "$cf" -k "$keys" -T 2026-11-28T12:00:00Z \
     <"$c" >"$tmp/got" 2>"$tmp/err"
   got=$?
   if [ ! -f "$want/$name.out" ] || [ ! -f "$want/$name.status" ]; then

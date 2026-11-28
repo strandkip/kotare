@@ -22,14 +22,17 @@
 
 CC =		cc
 CFLAGS =	-O2 -Wall -Wextra
+# The fault hooks and stubs of the delivery cases.
+REGRESS =	-DKOTARE_REGRESS
 LIBS =		-lexpat -lz -lcrypto
-SRCS =		../kotare/buf.c ../kotare/dkim.c ../kotare/dmarc.c \
-		../kotare/header.c ../kotare/keys.c ../kotare/kotare.c \
+SRCS =		../kotare/alert.c ../kotare/buf.c ../kotare/deliver.c \
+		../kotare/dkim.c ../kotare/dmarc.c ../kotare/header.c \
+		../kotare/keys.c ../kotare/kotare.c ../kotare/log.c \
 		../kotare/mime.c ../kotare/unpack.c
 KEYS =		keys/kotare-regress.txt
 CONF =		kotare.conf
 
-test regress: licence parse confcheck
+test regress: licence parse confcheck delivery
 
 licence:
 	sh ../tools/check-licence ..
@@ -40,7 +43,7 @@ kotare: $(SRCS) out/parse.tab.c ../kotare/dns.c ../kotare/kotare.h \
 	OpenBSD) set -- ../kotare/dns.c ;; \
 	*) set -- -Icompat compat/dns.c compat/vis.c ;; \
 	esac; \
-	$(CC) $(CFLAGS) -I../kotare -o $@ $(SRCS) out/parse.tab.c "$$@" \
+	$(CC) $(CFLAGS) $(REGRESS) -I../kotare -o $@ $(SRCS) out/parse.tab.c "$$@" \
 	    $(LIBS)
 
 out/parse.tab.c: ../kotare/parse.y
@@ -64,3 +67,6 @@ parse: kotare out/f07-too-large.eml
 
 confcheck: kotare
 	sh conf.sh ./kotare
+
+delivery: kotare
+	sh deliver.sh ./kotare $(KEYS)
