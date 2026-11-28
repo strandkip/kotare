@@ -45,10 +45,16 @@ digest, daily rollups and SVG graphs.
 ## Test corpus
 
 Real report messages contain the operator's address and his
-correspondents' domains.  They are never committed as received.  The
-public corpus holds scrubbed copies: correspondents mapped consistently
-to names under RFC 2606 reserved domains, transit headers removed, and
-re-signed with a regress-only key (selector `kotare-regress`).
+correspondents' domains.  They are never committed as received.
+`regress/tools/mkcase.sh` turns one into a public case: it keeps the
+reporter's own headers, decodes every part (base64, gzip, zip, encoded
+header words), passes the text through tui(1) from strandkip/tui to
+pseudonymise addresses, domains, IPs and display names, checks a
+private list of real names against the result, and signs it again with
+the regress-only key in `regress/keys`, selector `kotare-regress`.  The
+tui key and the check list stay outside the repository.  Scrubbing is
+tui's job: if it misses something, fix tui, not mkcase.
+`regress/corpus/README` lists what each case is and what was done.
 
 ## Building and testing
 

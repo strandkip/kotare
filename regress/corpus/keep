@@ -1,0 +1,10 @@
+# Names tui keeps when the corpus is built: the reporters, whose
+# signatures and alignment the tests need, and file name extensions,
+# which tui -d would otherwise take for domains.
+google.com
+microsoft.com
+outlook.com
+soverin.net
+gz
+xml
+zip

@@ -1,0 +1,44 @@
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=soverin.net;
+	s=kotare-regress; t=0; h=from:to:subject:date:message-id:mime-version:content-type;
+	bh=zZALo/kZiH/NiL41HeO7vtruKg0lO+A5udYi3jPBR/w=;
+	b=LvxJK5nrfM66fXFubGupTcWjjM2WAJJCXCQbveLVC5GGYu3GGs451hw1F3mLt03UaZVVDZJSF1PcPCj6scdJ/fx1ad9/o8CiKtEfxx5O9Kp9PeYf9dXC/Jf2HhhxbwOHZyDAemAv3bpBMX5muhUT4PbbbUL9rwiH317y+ZlkPkTuzp0ItQURvUoKEVP720i7OzPvE9Hz+/tfLRq6TzpSXhnYLGaUi8yYT8Mc8/U7UOP0hJtLhpyQN2cIE5lIetmZsFYPuKcDCkvOCO7JbE9ydfEQoQqRw2CcCOEaq/yixAvFAsocnn6iaZbdMPYOT2fq6Vy90R0K4IKnUUXIKGoNVg==
+From: "Soverin DMARC Reporting" <dmarc-report@soverin.net>
+To: louis.fog@boot-zeppelin-petticoat.example.com
+Subject: Report Domain: muffin-bay-driftwood.example.com
+	Submitter: soverin.net
+	Report-ID: muffin-bay-driftwood.example.com.1795651200.1795737600
+Date: Fri, 27 Nov 2026 01:53:54 GMT
+MIME-Version: 1.0
+Message-ID: <114c46c6e20c7398@rspamd>
+Content-Type: multipart/mixed;
+	boundary="----=_NextPart_cc9d11ee-4723-448b-beb3-aa54ed708eb3"
+
+This is a multipart message in MIME format.
+
+------=_NextPart_cc9d11ee-4723-448b-beb3-aa54ed708eb3
+Content-Type: text/plain; charset="us-ascii"
+Content-Transfer-Encoding: 7bit
+
+This is an aggregate report from soverin.net.
+
+Report domain: muffin-bay-driftwood.example.com
+Submitter: soverin.net
+Report ID: muffin-bay-driftwood.example.com.1795651200.1795737600
+
+------=_NextPart_cc9d11ee-4723-448b-beb3-aa54ed708eb3
+Content-Type: application/gzip
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment;
+	filename="soverin.net!muffin-bay-driftwood.example.com!1795651200!1795737600.xml.gz"
+
+H4sIAAAAAAAAA7VUy27bMBC85ysE3y1KaWynAMPklB9IehZocmWzER8gqTz+vpSW
+ou22QIICPWk1XM7s7K5E79/1UL2CD8qau1VbN6sKjLBSmcPd6sfz4/p2Vd2zK9oD
+yD0XL+yqqqgHZ33sNEQueeQTllDrD53hGtiTTYTKUFIQTADN1cCk5l6skeIhYGpt
+IFKC55ibJZRkeux7ZdZ7/rGWXvXxzVpZwzvXboBaWF23u++b7aa9bpo53H3bbZuG
+khMDMqZKofPcHHI5CdrDQRl2uk8JIss5GMnOKad3JCOXbEXtvCXU2UGJj86N+0GF
+I5RCbPJpPvWVNDARb3H5ojTzlGCQweD6GZueCDnm4SeI1E6XkeCYsQYoCQviRGTt
+ZGgK5vL/LDVNQFgvcd72beGyoxfQKcfazU19mxp+U7fbRF1wzBN2NEmDEgyyLIrA
+Kx/G1D5Z+ixVcDaomHYwl3qOlKzJt+MhpOPSgtlfn+FTF8jftNKU0AhVEkxUvUp7
+ny8cgUvwXe+t/sJkzrNn4t8IKR/jsfMQxiEuChc1/9MOzJ/FRJnt5pdlI09rUfrw
+f5QyfVq7C5dTGq4MJeV38QvKf5XLYQQAAA==
+------=_NextPart_cc9d11ee-4723-448b-beb3-aa54ed708eb3--

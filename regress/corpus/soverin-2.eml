@@ -1,0 +1,45 @@
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=soverin.net;
+	s=kotare-regress; t=0; h=from:to:subject:date:message-id:mime-version:content-type;
+	bh=wY/wxsFKAz0VTKnU9gQuVYGcGCK8I8FqyIZGrTf1nl4=;
+	b=VwmhPXe2zDoZJVAtRnTrOSCTsMB78GrBQpz6uOL+zZZjVHybed4RirRpuWw36BLL8hvaXz5Y5hoe0AyBMTyaUmhWWe3A3CcWjjb19/3zEYuarDrv7qzoEb30naqhKEZJZn+qbPJuS6aT5FlTroYpaPr2UXyuVNA4mEpMzmWSwCRMclgE/EGRWMhW90aA92El6S/mQaL9COd4KdB3CJoaH07cZ77Jj8D/SE6AN0bVFFSXLmUolQ24deAwsky/p8cidhUm+6e9sooItizwpYapncW9yTfo34jC33mIoyhVY0DvX26EMAF4RgF3D/00//ttjt388uCXK44pI8JObpz1LA==
+From: "Soverin DMARC Reporting" <dmarc-report@soverin.net>
+To: louis.fog@boot-zeppelin-petticoat.example.com
+Subject: Report Domain: sycamore-clog-whistle.example.com
+	Submitter: soverin.net
+	Report-ID: sycamore-clog-whistle.example.com.1795651200.1795737600
+Date: Fri, 27 Nov 2026 00:39:39 GMT
+MIME-Version: 1.0
+Message-ID: <bf3080ea825349af@rspamd>
+Content-Type: multipart/mixed;
+	boundary="----=_NextPart_13cd7aeb-2ad6-48f4-b23c-0dfeacd935ff"
+
+This is a multipart message in MIME format.
+
+------=_NextPart_13cd7aeb-2ad6-48f4-b23c-0dfeacd935ff
+Content-Type: text/plain; charset="us-ascii"
+Content-Transfer-Encoding: 7bit
+
+This is an aggregate report from soverin.net.
+
+Report domain: sycamore-clog-whistle.example.com
+Submitter: soverin.net
+Report ID: sycamore-clog-whistle.example.com.1795651200.1795737600
+
+------=_NextPart_13cd7aeb-2ad6-48f4-b23c-0dfeacd935ff
+Content-Type: application/gzip
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment;
+	filename="soverin.net!sycamore-clog-whistle.example.com!1795651200!1795737600.xml.gz"
+
+H4sIAAAAAAAAA+1Wy27bMBC85ysE3y1KSWynAMP01B9oexZociWzER8gqTz+vpSW
+ku02QIqihyDNieRwObs7OwJE7550XzyAD8qa21VdVqsCjLBSme529f3bl/XNqrhj
+F7QFkHsu7tlFUVAPzvrYaIhc8shHLKHWd43hGthXmwiVoWRBMAA0Vz2TmnuxRorP
+AUNLA5ESvMfYnEJJFp4F19bDWvS2Wz8eVIg9lPDEtUursLqsd5822019WVXTdne1
+21YVJUcKpEylQuO56XI9CdpDpww7vqcEkfkejGSnlOMZycg525LtVBPqbK/Ec+OG
+fa/CAZZCbGrUvN5YSoKR+IzLe6WZpwQ3GQyunbBxRcgxDz9AJEFdRoJjxhqgJMyI
+E5HVY0fjZqr/91rTDIT1EiduH2cuO3gBjXKs3lyXN0nx67LeJuoFxzhhBxPZJSW4
+yWkxCTzwfkj6yUVoqYKzQcXkwlzqKbJEjX23ySTpepFg6q9ljocwNjirQF7KlcaE
+jVAlwUTVquT8/OAAXIJvWm/1n4zmNHxi/oWR8iEeGg9h6OOc4qzov3PB9GmMnFmH
+fJhNeTTGosQ/SIXanqfK/Ml5Z32OYeiaN2of7OXDPi/N9L3Z5+rDPv+tfcjyx/IT
+QbwYVuQIAAA=
+------=_NextPart_13cd7aeb-2ad6-48f4-b23c-0dfeacd935ff--

@@ -1,0 +1,32 @@
+Real DMARC aggregate report messages, scrubbed for publication.
+
+Every case here began as a real report, sent to the maintainer's
+domains by a real receiver in November 2026 and saved as it arrived.
+None is synthetic; synthetic cases live elsewhere in regress/.
+
+  file            reporter    container             signed as
+  google.eml      Google      zip, single part      google.com
+  microsoft.eml   Microsoft   gzip, nested parts    notification.microsoft.com
+  soverin-1.eml   Soverin     gzip, multipart       soverin.net
+  soverin-2.eml   Soverin     gzip, multipart       soverin.net
+
+Each was turned into a case by ../tools/mkcase.sh, which did this:
+
+- Dropped the transit headers (Received, ARC, Authentication-Results,
+  the receiving provider's X- headers) and the original DKIM
+  signatures, keeping the reporter's own headers and MIME structure.
+- Passed all the text in the message, including the decoded and
+  decompressed report and the file names, through tui(1) from
+  https://github.com/strandkip/tui with -d, -i and -n.  tui replaced the
+  email addresses, the domain names, the IP addresses and the display
+  names with consistent pseudonyms under RFC 2606 reserved names, keyed
+  by a secret that is not published.  The names in keep, the reporters
+  and some file name extensions, were left as they were.
+- Checked that none of a private list of the real names survived
+  anywhere, inside the compressed parts and encoded headers too.
+- Signed the result again, rsa-sha256 relaxed/relaxed, with the
+  regress-only key in ../keys, selector kotare-regress, under the
+  reporter's own signing domain.  ../keys/kotare-regress.txt holds the
+  matching records in the form kotare -k reads.
+
+The report contents are otherwise as the reporters sent them.
