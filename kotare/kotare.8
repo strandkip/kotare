@@ -1,0 +1,45 @@
+.\"
+.\" Copyright (c) 2026 Joe Abley
+.\"
+.\" Permission to use, copy, modify, and distribute this software for any
+.\" purpose with or without fee is hereby granted, provided that the above
+.\" copyright notice and this permission notice appear in all copies.
+.\"
+.\" THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+.\" WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+.\" MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+.\" ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+.\" WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+.\" ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+.\" OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+.\"
+.Dd $Mdocdate: November 28 2026 $
+.Dt KOTARE 8
+.Os
+.Sh NAME
+.Nm kotare
+.Nd process DMARC and SMTP TLS report mail
+.Sh SYNOPSIS
+.Nm kotare
+.Op Fl nt
+.Op Fl f Ar file
+.Op Fl k Ar keyfile
+.Op Fl T Ar time
+.Sh DESCRIPTION
+.Nm
+is to be run by
+.Xr smtpd 8
+as an
+.Ic mda
+delivery action, once per report message.
+It is not yet written: this version defers every message.
+.Sh EXIT STATUS
+.Nm
+exits 0 or 75
+.Pq Dv EX_TEMPFAIL .
+.Sh SEE ALSO
+.Xr kotare.conf 5 ,
+.Xr smtpd.conf 5 ,
+.Xr kotare-digest 8 ,
+.Xr kotare-graph 8 ,
+.Xr kotare-rollup 8

@@ -1,0 +1,56 @@
+# kotare
+
+Read the strandkip conventions first:
+https://github.com/strandkip/conventions/blob/main/CONVENTIONS.md
+This file covers only what is specific to kotare.
+
+## What it is
+
+An OpenSMTPD `mda` delivery agent for OpenBSD that turns DMARC aggregate
+reports (RFC 7489 and RFC 9990) and SMTP TLS reports (RFC 8460) into a
+versioned text event log, `kotare/1`, and mails an alert at ingest when
+the operator's own mail fails.  Three consumers read the log: a weekly
+digest, daily rollups and SVG graphs.
+
+## Layout
+
+    kotare/          kotare(8) and kotare.conf(5), C to style(9)
+    kotare-digest/   POSIX sh and awk, with its manual
+    kotare-rollup/   POSIX sh and awk, with its manual
+    kotare-graph/    POSIX sh and awk, with its manual
+    regress/         corpus, synthetic cases, expected output
+    tools/           check-licence, copied from strandkip/conventions
+
+## Decisions that shape the code
+
+- One message per run; exit status is only ever 0 or 75.  smtpd treats
+  anything else as permanent and would bounce the report.  An
+  unparseable report exits 0 with a `parsefail` line.
+- No state in kotare beyond its configuration and the log.  Consumers
+  de-duplicate on kind, org and report ID, keeping the first copy.
+- Parsing happens in a child restricted by `pledge("stdio")`.  The
+  parent alone holds `dns`, to fetch DKIM keys with getrrsetbyname(3);
+  no process holds `inet`.
+- DKIM is verified by kotare itself (rsa-sha256 and ed25519-sha256,
+  LibreSSL).  A message whose signature fails yields one `rejected` line
+  and nothing else.  Test mode takes keys from a file (`-k`).
+- Alignment: d= and the From domain are equal, or one is a subdomain of
+  the other.  Microsoft signs as notification.microsoft.com for From
+  microsoft.com.
+- XML elements are matched by local name; namespaces are ignored.
+- Mail with no report in it is forwarded unchanged, apart from a leading
+  `X-Kotare: no-report` header, to the `alert to` address by default.
+- No per-selector alerts: Gmail reports Ed25519 signatures as failing.
+
+## Test corpus
+
+Real report messages contain the operator's address and his
+correspondents' domains.  They are never committed as received.  The
+public corpus holds scrubbed copies: correspondents mapped consistently
+to names under RFC 2606 reserved domains, transit headers removed, and
+re-signed with a regress-only key (selector `kotare-regress`).
+
+## Building and testing
+
+`make` builds with `bsd.prog.mk` on OpenBSD.  `make test` at the top,
+or `make test` in `regress/` on any system, runs the suite.
