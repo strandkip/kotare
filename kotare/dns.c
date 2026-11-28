@@ -15,6 +15,7 @@
  */
 
 #include <sys/types.h>
+#include <sys/socket.h>
 #include <netinet/in.h>
 #include <arpa/nameser.h>
 
@@ -48,7 +49,7 @@ dns_txt(const char *name, struct buf *out)
 		return KEY_TEMP;
 	clock_gettime(CLOCK_MONOTONIC, &end);
 	end.tv_sec += DNS_TIMEOUT;
-	while (asr_run(q, &ar) == ASYNC_COND) {
+	while (asr_run(q, &ar) == 0) {	/* 0: not done, wait on ar_fd */
 		clock_gettime(CLOCK_MONOTONIC, &now);
 		left = (end.tv_sec - now.tv_sec) * 1000 +
 		    (end.tv_nsec - now.tv_nsec) / 1000000;
