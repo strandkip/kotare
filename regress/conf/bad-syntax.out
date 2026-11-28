@@ -1,0 +1,4 @@
+bad-syntax.conf:2: syntax error
+bad-syntax.conf:3: unknown keyword frobnicate
+bad-syntax.conf:4: syntax error
+bad-syntax.conf:5: unknown keyword Domain

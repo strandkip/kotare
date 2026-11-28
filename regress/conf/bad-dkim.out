@@ -1,0 +1,2 @@
+bad-dkim.conf:2: dkim: s 1 is not a valid selector
+bad-dkim.conf:3: dkim: exa$mple.org is not a valid host name

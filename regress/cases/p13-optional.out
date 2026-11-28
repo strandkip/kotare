@@ -1,2 +1,2 @@
 kotare/1	2026-11-28T12:00:00Z	report	8c5ff0c684c1d5f6	dmarc	reporter.example	regress-1	2026-11-26T00:00:00Z	2026-11-26T23:59:59Z	dmarc@reporter.example	example.com	none	-	-	-	-	1	none	-
-kotare/1	2026-11-28T12:00:00Z	record	8c5ff0c684c1d5f6	dmarc	reporter.example	regress-1	2026-11-26T00:00:00Z	2026-11-26T23:59:59Z	192.0.2.25	3	none	-	-	example.com	-	-	-	-	-
+kotare/1	2026-11-28T12:00:00Z	record	8c5ff0c684c1d5f6	dmarc	reporter.example	regress-1	2026-11-26T00:00:00Z	2026-11-26T23:59:59Z	192.0.2.25	3	none	-	-	example.com	-	-	-	-	own

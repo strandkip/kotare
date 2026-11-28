@@ -1,10 +1,11 @@
 Synthetic regress cases for kotare -t.
 
 Each case is name.eml, a message, with name.out, the lines kotare -t
-writes for it with the ingest time fixed at 2026-11-28T12:00:00Z, and
-name.status, its exit status.  ../run.sh compares both.  The expected
-files were read by a person when they were made; a change to one is a
-reviewed diff, never a regenerated blob.
+writes for it with ../kotare.conf and the ingest time fixed at
+2026-11-28T12:00:00Z, and name.status, its exit status.  ../run.sh
+compares both.  The expected files were read by a person when they
+were made; a change to one is a reviewed diff, never a regenerated
+blob.
 
 Every case varies one thing from a small base report, under the
 RFC 2606 names example.com, example.net, example.org and
@@ -100,8 +101,19 @@ The IDs in brackets are the test cases in the specification.
                       4,096, cut as the specification says: the DKIM
                       results go first
 
+  c01-classes         nine records, unsigned, one per way of being
+                      classed: inside 192.0.2.24/29 and
+                      2001:db8:25::/48 (own); outside them with a
+                      pass for example.com/regress-rsa, once in
+                      upper case (forwarded); a pass for another
+                      selector, a fail for the right one, and the
+                      first addresses past each prefix (foreign);
+                      and 154.8.174.16 with a pass for an unknown
+                      domain (own, since the address comes first)
+
 The messages were made with Python's zipfile, gzip and quopri modules
 and signed with dkimpy, which also verified the signatures as a
-second opinion, in a scratch directory; the generator is not kept, since every case
-is plain text apart from its base64 parts, and each of those decodes
-to a report described above, a line of plain text, or the bomb.
+second opinion, in a scratch directory.  The generator is not kept,
+since every case is plain text apart from its base64 parts, and each
+of those decodes to a report described above, a line of plain text,
+or the bomb.

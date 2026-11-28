@@ -1,0 +1,35 @@
+Configurations for kotare -n, one per validation rule of kotare.conf(5)
+or a few of a kind, and some that are valid.
+
+Each name.conf has name.out, what kotare -n -f name.conf writes to
+standard output and standard error together, and name.status, its exit
+status.  ../conf.sh runs kotare in this directory, so that the file
+names in the messages are the bare names here.
+
+  ok-example          the example from kotare.conf(5)
+  ok-everything       every statement once, with a trailing dot and
+                      capitals in the domain
+  ok-no-newline       a last line with no line break
+  no-domain           no domain statement
+  bad-domain          host names that are not valid, and an empty one
+  bad-source          a bad address, prefix lengths out of range for
+                      each family, an empty one, and a name
+  bad-dkim            a selector with a blank, a bad signing domain
+  bad-paths           a relative log file, a missing quarantine
+                      directory
+  bad-ping-*          a relative path, a file that is not executable,
+                      and a directory
+  dup-*               each statement that may appear only once, twice
+  bad-limits*         zero, above 1G, an unknown suffix, a negative
+                      number, one large enough to wrap when multiplied
+                      by G, and a leading blank
+  bad-rule            an unknown alert rule
+  bad-facility        a syslog facility not allowed
+  bad-syntax          a missing word, an unknown keyword, a word too
+                      many, and a keyword in the wrong case
+  bad-quote           an unterminated quoted word, then a quoted
+                      keyword, which is a plain word
+
+ok-everything and dup-quarantine use /tmp as the quarantine directory
+and /bin/sh as the ping program, since both exist everywhere the suite
+runs.

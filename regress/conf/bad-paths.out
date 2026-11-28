@@ -1,0 +1,2 @@
+bad-paths.conf:2: var/log/kotare is not an absolute path
+bad-paths.conf:3: quarantine directory /nonexistent/kotare does not exist

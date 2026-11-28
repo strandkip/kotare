@@ -1,0 +1,5 @@
+bad-source.conf:2: source: 192.0.2.256 is not an address
+bad-source.conf:3: source: prefix length /33 out of range
+bad-source.conf:4: source: prefix length /129 out of range
+bad-source.conf:5: source: prefix length / out of range
+bad-source.conf:6: source: example.org is not an address
