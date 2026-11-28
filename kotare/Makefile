@@ -15,7 +15,8 @@
 #
 
 PROG=	kotare
-SRCS=	buf.c dmarc.c header.c kotare.c mime.c unpack.c
+SRCS=	buf.c dkim.c dmarc.c dns.c header.c keys.c kotare.c mime.c \
+	unpack.c
 MAN=	kotare.8 kotare.conf.5
 
 PREFIX?=	/usr/local

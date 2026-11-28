@@ -1,10 +1,22 @@
-kotare-regress.pem is a private key made for the regress suite and used
-for nothing else.  It is public on purpose, so that anyone can rebuild
+kotare-regress.pem, an RSA key, and kotare-regress-ed25519.pem are
+private keys made for the regress suite and used for nothing else.  It is public on purpose, so that anyone can rebuild
 or extend the corpus; a signature made with it proves nothing outside
-these tests.  kotare-regress.txt holds its public half as DKIM key
-records, one line per signing domain, in the form kotare -k reads:
+these tests.  kotare-regress.txt holds their public halves as DKIM key
+records, in the form kotare -k reads:
 
   name TXT "data"
 
 The data strings are longer than 255 bytes.  kotare's key-file reader
 takes them whole; in real DNS they would be split into several strings.
+
+The records are, by selector:
+
+  kotare-regress          RSA, for the corpus signing domains and for
+                          example.net
+  kotare-regress-ed25519  Ed25519, for reporter.example
+  split                   RSA, for reporter.example, written as two
+                          strings, to check that they are joined
+  revoked                 an empty p=, a revoked key
+
+reporter.example has no kotare-regress record, so that a signature
+with that selector finds no key.

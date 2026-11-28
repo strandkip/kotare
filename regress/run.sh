@@ -17,21 +17,23 @@
 #
 # run.sh: run regress cases through kotare -t and compare the output.
 #
-# usage: run.sh kotare expected case.eml...
+# usage: run.sh kotare keyfile expected case.eml...
 #
 # For each case.eml, the expected lines are in expected/case.out and
-# the expected exit status in expected/case.status.  The ingest time is
-# fixed, so the output is the same on every run.
+# the expected exit status in expected/case.status.  DKIM keys come
+# from keyfile and the ingest time is fixed, so the output is the same
+# on every run and needs no network.
 
 set -u
 
-if [ $# -lt 2 ]; then
-  echo "usage: run.sh kotare expected case.eml..." >&2
+if [ $# -lt 3 ]; then
+  echo "usage: run.sh kotare keyfile expected case.eml..." >&2
   exit 2
 fi
 kotare=$1
-want=$2
-shift 2
+keys=$2
+want=$3
+shift 3
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
@@ -40,7 +42,7 @@ status=0
 for c in "$@"
 do
   name=$(basename "$c" .eml)
-  "$kotare" -t -T 2026-11-28T12:00:00Z <"$c" >"$tmp/got" 2>"$tmp/err"
+  "$kotare" -t -k "$keys" -T 2026-11-28T12:00:00Z <"$c" >"$tmp/got" 2>"$tmp/err"
   got=$?
   if [ ! -f "$want/$name.out" ] || [ ! -f "$want/$name.status" ]; then
     echo "FAIL $name: no expected output"

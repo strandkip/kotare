@@ -28,9 +28,11 @@ digest, daily rollups and SVG graphs.
   unparseable report exits 0 with a `parsefail` line.
 - No state in kotare beyond its configuration and the log.  Consumers
   de-duplicate on kind, org and report ID, keeping the first copy.
-- Parsing happens in a child restricted by `pledge("stdio")`.  The
-  parent alone holds `dns`, to fetch DKIM keys with getrrsetbyname(3);
-  no process holds `inet`.
+- Parsing happens in a child restricted by `pledge("stdio")`, run
+  twice per message: first to name the DKIM keys it needs, then, with
+  the keys, to verify and parse.  The parent alone holds `dns`, to
+  fetch the keys with getrrsetbyname_async(3); no process holds
+  `inet`.  There is no imsg: nothing needs a two-way protocol.
 - DKIM is verified by kotare itself (rsa-sha256 and ed25519-sha256,
   LibreSSL).  A message whose signature fails yields one `rejected` line
   and nothing else.  Test mode takes keys from a file (`-k`).

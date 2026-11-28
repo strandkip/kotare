@@ -119,7 +119,7 @@ sink_close(struct sink *s)
 	if (s->state == SNIFF && s->required)
 		sink_failf(s, "unknown-format", "empty");
 	if (s->state == DMARC && s->f.reason == NULL &&
-	    dmarc_end(s->x, &s->r->out) == -1)
+	    dmarc_end(s->x, s->r) == -1)
 		s->state = FAILED;
 	if (s->x != NULL)
 		dmarc_free(s->x);

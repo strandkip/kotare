@@ -12,7 +12,8 @@ reporter.example, with addresses from the RFC 5737 and RFC 3849
 documentation ranges.  The base report has one record, from
 192.0.2.25, count 3, passing DMARC, with two DKIM results (selector
 regress-ed25519 failing, regress-rsa passing) and one SPF result.
-None of these messages is signed: DKIM is not checked yet.
+Only the p2x and d cases are signed.  The others have no signature,
+so their verdict is none.
 
 The IDs in brackets are the test cases in the specification.
 
@@ -43,6 +44,14 @@ The IDs in brackets are the test cases in the specification.
                       p05-xml.out (TC-P14)
   p16-encoding        org_name with a tab, UTF-8 and a backslash, and
                       a report_id that is exactly - (TC-P16)
+  p20-tampered        ../corpus/soverin-1.eml with one base64
+                      character of its attachment changed: one
+                      rejected line and nothing else (TC-P20)
+  p21-unsigned        p05 again, unsigned: verdict none (TC-P21)
+  p22-key-absent      signed with a selector the key file lacks:
+                      temperror (TC-P22)
+  p23-rsa-sha1        an rsa-sha1 signature: permerror (TC-P23)
+  p24-ed25519         a valid ed25519-sha256 signature: pass (TC-P24)
   p25-dates           a period from 1795737599 to 1795737600 (TC-P25)
 
   f01-no-report       spam with no attachment, and a Message-ID with
@@ -66,6 +75,22 @@ The IDs in brackets are the test cases in the specification.
   f13-zip-no-report   a zip whose only member is readme.txt
   f13-gzip-plain-text gzip holding plain text
 
+  d01-simple          simple/simple canonicalisation, with a key
+                      record in two strings: pass
+  d02-one-bad-one-good  an ed25519 signature broken by one character
+                      above a valid RSA one: pass, since pass comes
+                      first
+  d03-unaligned       validly signed by example.net for From
+                      reporter.example: none, with example.net as the
+                      signing domain
+  d04-crlf            signed, with CRLF line ends: pass
+  d05-length          signed with l=, then a line added after the
+                      closing boundary: pass
+  d06-expired         x= long past: permerror
+  d07-revoked         a key record with an empty p=: permerror
+  d08-from-unsigned   h= without from: permerror
+  d09-empty-from      an empty From field
+
   m01-too-deep        the base report nine multiparts deep: bad-mime
   m02-deep-enough     the same, eight deep: parsed
   m03-bad-encoding    Content-Transfer-Encoding x-uuencode: bad-mime
@@ -76,6 +101,7 @@ The IDs in brackets are the test cases in the specification.
                       results go first
 
 The messages were made with Python's zipfile, gzip and quopri modules
-in a scratch directory; the generator is not kept, since every case
+and signed with dkimpy, which also verified the signatures as a
+second opinion, in a scratch directory; the generator is not kept, since every case
 is plain text apart from its base64 parts, and each of those decodes
 to a report described above, a line of plain text, or the bomb.

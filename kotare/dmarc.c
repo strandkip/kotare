@@ -434,11 +434,12 @@ epoch(struct dmarc *d, int field, char *out, size_t osz)
 
 /*
  * Finish the document and, if it is a complete report, append its
- * report line and then its records to out.
+ * report line and then its records to r's output.
  */
 int
-dmarc_end(struct dmarc *d, struct buf *out)
+dmarc_end(struct dmarc *d, struct results *r)
 {
+	struct buf	*out = &r->out;
 	struct buf	 common = { 0 };
 	char		 begin[32], end[32], n[24];
 	const char	*p, *eol;
@@ -475,9 +476,8 @@ dmarc_end(struct dmarc *d, struct buf *out)
 	}
 	snprintf(n, sizeof(n), "%zu", d->nrecs);
 	field_adds(out, n);
-	/* DKIM verdict and signing domain: not checked until phase 2. */
-	field_adds(out, NULL);
-	field_adds(out, NULL);
+	field_adds(out, r->verdict);
+	field_adds(out, r->sdomain);
 	buf_addc(out, '\n');
 
 	for (p = d->recs.p; p != NULL && p < d->recs.p + d->recs.len;

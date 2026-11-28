@@ -16,24 +16,28 @@
 #
 # Plain POSIX make, so that the suite runs on Linux as well as OpenBSD.
 # Run it from this directory, or with "make test" at the top.  It
-# builds its own kotare from ../kotare, adding the vis(3) in compat/
-# on systems that lack one.
+# builds its own kotare from ../kotare.  On systems other than OpenBSD
+# it adds the vis(3) in compat/ and swaps OpenBSD's asynchronous DNS
+# for a stub, since the cases take their DKIM keys from a file.
 
 CC =		cc
 CFLAGS =	-O2 -Wall -Wextra
 LIBS =		-lexpat -lz -lcrypto
-SRCS =		../kotare/buf.c ../kotare/dmarc.c ../kotare/header.c \
-		../kotare/kotare.c ../kotare/mime.c ../kotare/unpack.c
+SRCS =		../kotare/buf.c ../kotare/dkim.c ../kotare/dmarc.c \
+		../kotare/header.c ../kotare/keys.c ../kotare/kotare.c \
+		../kotare/mime.c ../kotare/unpack.c
+KEYS =		keys/kotare-regress.txt
 
 test regress: licence parse
 
 licence:
 	sh ../tools/check-licence ..
 
-kotare: $(SRCS) ../kotare/kotare.h compat/vis.c compat/vis.h
+kotare: $(SRCS) ../kotare/dns.c ../kotare/kotare.h compat/dns.c \
+    compat/vis.c compat/vis.h
 	case "$$(uname)" in \
-	OpenBSD) set -- ;; \
-	*) set -- -Icompat compat/vis.c ;; \
+	OpenBSD) set -- ../kotare/dns.c ;; \
+	*) set -- -I../kotare -Icompat compat/dns.c compat/vis.c ;; \
 	esac; \
 	$(CC) $(CFLAGS) -o $@ $(SRCS) "$$@" $(LIBS)
 
@@ -49,5 +53,5 @@ out/f07-too-large.eml:
 	}' >$@
 
 parse: kotare out/f07-too-large.eml
-	sh run.sh ./kotare corpus corpus/*.eml
-	sh run.sh ./kotare cases cases/*.eml out/f07-too-large.eml
+	sh run.sh ./kotare $(KEYS) corpus corpus/*.eml
+	sh run.sh ./kotare $(KEYS) cases cases/*.eml out/f07-too-large.eml
