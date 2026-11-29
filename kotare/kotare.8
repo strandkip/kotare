@@ -134,6 +134,10 @@ The alert mail lists the failure details reported for it.
 A parse failure for any reason but no-report.
 .El
 .Pp
+For each record that matched, the alert mail gives the report, its
+period, the header From domain, the envelope domains, the source and
+its DKIM and SPF results.
+.Pp
 Only a message whose DKIM verdict is pass can raise an alert, unless
 .Ic alert unverified
 is set; a message whose signature fails never can.

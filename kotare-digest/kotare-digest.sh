@@ -51,7 +51,8 @@ case $to in
 -*|*[[:space:][:cntrl:]]*) usage ;;
 esac
 
-# --- Reading the event log: the same in kotare-digest and kotare-rollup.
+# --- Reading a log and its rotated copies: the same in kotare-digest,
+# kotare-rollup and kotare-graph.
 
 now=${KOTARE_NOW:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}
 case $now in

@@ -16,6 +16,7 @@ Rule:        own-fail
 Report:      reporter.example a17
 Period:      2026-11-26T00:00:00Z to 2026-11-26T23:59:59Z
 Header From: example.com
+Envelope:    -
 Source:      192.0.2.25, 3 messages, disposition none
 Evaluated:   DKIM fail, SPF fail
 DKIM:        -

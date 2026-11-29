@@ -34,6 +34,7 @@ Rule:        own-fail
 Report:      reporter.example a09
 Period:      2026-11-26T00:00:00Z to 2026-11-26T23:59:59Z
 Header From: example.com
+Envelope:    -
 Source:      192.0.2.24, 1 message, disposition none
 Evaluated:   DKIM fail, SPF fail
 DKIM:        example.com/regress-rsa/fail
@@ -43,6 +44,7 @@ Rule:        own-dkim
 Report:      reporter.example a09
 Period:      2026-11-26T00:00:00Z to 2026-11-26T23:59:59Z
 Header From: example.com
+Envelope:    -
 Source:      192.0.2.25, 2 messages, disposition none
 Evaluated:   DKIM fail, SPF pass
 DKIM:        example.com/regress-rsa/fail
@@ -52,6 +54,7 @@ Rule:        own-fail
 Report:      reporter.example a09
 Period:      2026-11-26T00:00:00Z to 2026-11-26T23:59:59Z
 Header From: example.com
+Envelope:    -
 Source:      192.0.2.26, 3 messages, disposition none
 Evaluated:   DKIM fail, SPF fail
 DKIM:        example.com/regress-rsa/fail
@@ -61,6 +64,7 @@ Rule:        own-dkim
 Report:      reporter.example a09
 Period:      2026-11-26T00:00:00Z to 2026-11-26T23:59:59Z
 Header From: example.com
+Envelope:    -
 Source:      192.0.2.27, 4 messages, disposition none
 Evaluated:   DKIM fail, SPF pass
 DKIM:        example.com/regress-rsa/fail
@@ -70,6 +74,7 @@ Rule:        own-fail
 Report:      reporter.example a09
 Period:      2026-11-26T00:00:00Z to 2026-11-26T23:59:59Z
 Header From: example.com
+Envelope:    -
 Source:      192.0.2.28, 5 messages, disposition none
 Evaluated:   DKIM fail, SPF fail
 DKIM:        example.com/regress-rsa/fail
@@ -79,6 +84,7 @@ Rule:        own-dkim
 Report:      reporter.example a09
 Period:      2026-11-26T00:00:00Z to 2026-11-26T23:59:59Z
 Header From: example.com
+Envelope:    -
 Source:      192.0.2.29, 6 messages, disposition none
 Evaluated:   DKIM fail, SPF pass
 DKIM:        example.com/regress-rsa/fail
@@ -88,6 +94,7 @@ Rule:        own-fail
 Report:      reporter.example a09
 Period:      2026-11-26T00:00:00Z to 2026-11-26T23:59:59Z
 Header From: example.com
+Envelope:    -
 Source:      192.0.2.30, 7 messages, disposition none
 Evaluated:   DKIM fail, SPF fail
 DKIM:        example.com/regress-rsa/fail
@@ -97,6 +104,7 @@ Rule:        own-dkim
 Report:      reporter.example a09
 Period:      2026-11-26T00:00:00Z to 2026-11-26T23:59:59Z
 Header From: example.com
+Envelope:    -
 Source:      192.0.2.31, 8 messages, disposition none
 Evaluated:   DKIM fail, SPF pass
 DKIM:        example.com/regress-rsa/fail
@@ -106,6 +114,7 @@ Rule:        own-fail
 Report:      reporter.example a09
 Period:      2026-11-26T00:00:00Z to 2026-11-26T23:59:59Z
 Header From: example.com
+Envelope:    -
 Source:      192.0.2.24, 9 messages, disposition none
 Evaluated:   DKIM fail, SPF fail
 DKIM:        example.com/regress-rsa/fail
@@ -115,6 +124,7 @@ Rule:        own-dkim
 Report:      reporter.example a09
 Period:      2026-11-26T00:00:00Z to 2026-11-26T23:59:59Z
 Header From: example.com
+Envelope:    -
 Source:      192.0.2.25, 10 messages, disposition none
 Evaluated:   DKIM fail, SPF pass
 DKIM:        example.com/regress-rsa/fail
@@ -124,6 +134,7 @@ Rule:        own-fail
 Report:      reporter.example a09
 Period:      2026-11-26T00:00:00Z to 2026-11-26T23:59:59Z
 Header From: example.com
+Envelope:    -
 Source:      192.0.2.26, 11 messages, disposition none
 Evaluated:   DKIM fail, SPF fail
 DKIM:        example.com/regress-rsa/fail
@@ -133,6 +144,7 @@ Rule:        own-dkim
 Report:      reporter.example a09
 Period:      2026-11-26T00:00:00Z to 2026-11-26T23:59:59Z
 Header From: example.com
+Envelope:    -
 Source:      192.0.2.27, 12 messages, disposition none
 Evaluated:   DKIM fail, SPF pass
 DKIM:        example.com/regress-rsa/fail
@@ -142,6 +154,7 @@ Rule:        own-fail
 Report:      reporter.example a09
 Period:      2026-11-26T00:00:00Z to 2026-11-26T23:59:59Z
 Header From: example.com
+Envelope:    -
 Source:      192.0.2.28, 13 messages, disposition none
 Evaluated:   DKIM fail, SPF fail
 DKIM:        example.com/regress-rsa/fail
@@ -151,6 +164,7 @@ Rule:        own-dkim
 Report:      reporter.example a09
 Period:      2026-11-26T00:00:00Z to 2026-11-26T23:59:59Z
 Header From: example.com
+Envelope:    -
 Source:      192.0.2.29, 14 messages, disposition none
 Evaluated:   DKIM fail, SPF pass
 DKIM:        example.com/regress-rsa/fail
@@ -160,6 +174,7 @@ Rule:        own-fail
 Report:      reporter.example a09
 Period:      2026-11-26T00:00:00Z to 2026-11-26T23:59:59Z
 Header From: example.com
+Envelope:    -
 Source:      192.0.2.30, 15 messages, disposition none
 Evaluated:   DKIM fail, SPF fail
 DKIM:        example.com/regress-rsa/fail
@@ -169,6 +184,7 @@ Rule:        own-dkim
 Report:      reporter.example a09
 Period:      2026-11-26T00:00:00Z to 2026-11-26T23:59:59Z
 Header From: example.com
+Envelope:    -
 Source:      192.0.2.31, 16 messages, disposition none
 Evaluated:   DKIM fail, SPF pass
 DKIM:        example.com/regress-rsa/fail
@@ -178,6 +194,7 @@ Rule:        own-fail
 Report:      reporter.example a09
 Period:      2026-11-26T00:00:00Z to 2026-11-26T23:59:59Z
 Header From: example.com
+Envelope:    -
 Source:      192.0.2.24, 17 messages, disposition none
 Evaluated:   DKIM fail, SPF fail
 DKIM:        example.com/regress-rsa/fail
@@ -187,6 +204,7 @@ Rule:        own-dkim
 Report:      reporter.example a09
 Period:      2026-11-26T00:00:00Z to 2026-11-26T23:59:59Z
 Header From: example.com
+Envelope:    -
 Source:      192.0.2.25, 18 messages, disposition none
 Evaluated:   DKIM fail, SPF pass
 DKIM:        example.com/regress-rsa/fail
@@ -196,6 +214,7 @@ Rule:        own-fail
 Report:      reporter.example a09
 Period:      2026-11-26T00:00:00Z to 2026-11-26T23:59:59Z
 Header From: example.com
+Envelope:    -
 Source:      192.0.2.26, 19 messages, disposition none
 Evaluated:   DKIM fail, SPF fail
 DKIM:        example.com/regress-rsa/fail
@@ -205,6 +224,7 @@ Rule:        own-dkim
 Report:      reporter.example a09
 Period:      2026-11-26T00:00:00Z to 2026-11-26T23:59:59Z
 Header From: example.com
+Envelope:    -
 Source:      192.0.2.27, 20 messages, disposition none
 Evaluated:   DKIM fail, SPF pass
 DKIM:        example.com/regress-rsa/fail

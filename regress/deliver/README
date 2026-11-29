@@ -19,6 +19,8 @@ hooks from KOTARE_FAULT.
   alert               an own-dkim alert: the mail and the alert line
                       (TC-A02)
   alert-twenty        twenty failing records, one mail (TC-A09)
+  alert-envelope      the corpus Microsoft report: two records told
+                      apart only by their envelope domains
   alert-tls           a tls-fail alert: the mail lists the failure
                       details (TC-A13)
   alert-send-fails    the sendmail stub failing: an alert line saying

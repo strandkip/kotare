@@ -48,10 +48,12 @@ if [ ! -d "$dir" ]; then
 	echo "kotare-graph: $dir: not a directory" >&2
 	exit 1
 fi
-if [ ! -r "$in" ]; then
-	echo "kotare-graph: $in: cannot read" >&2
-	exit 1
-fi
+
+# The rollup log is read with its rotated copies, as the event log is.
+log=$in
+
+# --- Reading a log and its rotated copies: the same in kotare-digest,
+# kotare-rollup and kotare-graph.
 
 now=${KOTARE_NOW:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}
 case $now in
@@ -62,6 +64,31 @@ case $now in
 	exit 1
 	;;
 esac
+
+tmp=$(mktemp -d) || exit 1
+trap 'rm -rf "$tmp"' EXIT
+trap 'exit 1' HUP INT TERM
+
+# The log and its rotated siblings, log.N or log.N.gz, oldest first.
+readlog() {
+	for f in "$log".[0-9]*; do
+		[ -f "$f" ] || continue
+		n=${f#"$log".}
+		n=${n%.gz}
+		case $n in
+		''|*[!0-9]*) continue ;;
+		esac
+		echo "$n $f"
+	done | sort -rn | while read -r n f; do
+		case $f in
+		*.gz) gzip -dc "$f" ;;
+		*) cat "$f" ;;
+		esac || exit 1
+	done || return 1
+	if [ -f "$log" ]; then
+		cat "$log" || return 1
+	fi
+}
 
 # Keep the kotare/1 part of a line, and of report, record, tls and
 # tlsfail lines only those of the first copy of each report, as first
@@ -118,11 +145,14 @@ function isotime(e,   s, z, era, doe, yoe, y, doy, mp, d, m) {
 }
 '
 
+# --- End of the shared part.
+
+readlog >"$tmp/rollup" || exit 1
+
 # Each file is written as .kotare-graph.<pid>.<name> and renamed once
 # all are written; on failure the temporary files are removed.
-tmp=.kotare-graph.$$.
-trap 'rm -f "$dir/$tmp"*' EXIT
-trap 'exit 1' HUP INT TERM
+part=.kotare-graph.$$.
+trap 'rm -rf "$tmp"; rm -f "$dir/$part"*' EXIT
 
 GRAPH_AWK='
 # The plot area: 50 to 710 across, 25 to 210 down.
@@ -137,7 +167,7 @@ function esc(s) {
 	return s
 }
 function open(name, title,   f) {
-	f = dir "/" tmp name
+	f = dir "/" part name
 	files[++nfiles] = name
 	printf "<?xml version=\"1.0\" encoding=\"us-ascii\"?>\n" >f
 	printf "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"720\"" >f
@@ -218,7 +248,7 @@ function line(f, d, field, colour,   dn, pts, n, xx, yy) {
 BEGIN {
 	FS = "\t"
 	dir = ENVIRON["KOTARE_GRAPH_DIR"]
-	tmp = ENVIRON["KOTARE_GRAPH_TMP"]
+	part = ENVIRON["KOTARE_GRAPH_PART"]
 	split("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec", mon, " ")
 	y = substr(now, 1, 4) + 0
 	m = substr(now, 6, 2) + 0 - (months - 1)
@@ -304,7 +334,7 @@ END {
 		}
 	}
 
-	f = dir "/" tmp "index.html"
+	f = dir "/" part "index.html"
 	files[++nfiles] = "index.html"
 	printf "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n" >f
 	printf "<meta charset=\"us-ascii\">\n<title>kotare</title>\n" >f
@@ -333,9 +363,9 @@ END {
 
 # The directory goes through the environment: awk -v would take its
 # backslashes as escapes.
-KOTARE_GRAPH_DIR=$dir KOTARE_GRAPH_TMP=$tmp \
-    awk -v now="$now" -v months="$months" "$READ_AWK$GRAPH_AWK" "$in" \
-    >"$dir/${tmp}list" || exit 1
+KOTARE_GRAPH_DIR=$dir KOTARE_GRAPH_PART=$part \
+    awk -v now="$now" -v months="$months" "$READ_AWK$GRAPH_AWK" \
+    "$tmp/rollup" >"$dir/${part}list" || exit 1
 while read -r f; do
-	mv -f "$dir/$tmp$f" "$dir/$f" || exit 1
-done <"$dir/${tmp}list"
+	mv -f "$dir/$part$f" "$dir/$f" || exit 1
+done <"$dir/${part}list"

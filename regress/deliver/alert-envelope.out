@@ -1,0 +1,35 @@
+== exit 0
+== stderr
+== log
+kotare/1	2026-11-28T12:00:00Z	report	0ffa9a6918fe598c	dmarc	Enterprise Outlook	158e3e9ca2094ebdb53c80ec6f151eb2	2026-11-25T00:00:00Z	2026-11-26T00:00:00Z	dmarcreport@microsoft.com	muffin-bay-driftwood.example.com	reject	reject	-	r	r	2	pass	notification.microsoft.com
+kotare/1	2026-11-28T12:00:00Z	record	0ffa9a6918fe598c	dmarc	Enterprise Outlook	158e3e9ca2094ebdb53c80ec6f151eb2	2026-11-25T00:00:00Z	2026-11-26T00:00:00Z	154.8.174.16	1	none	fail	pass	muffin-bay-driftwood.example.com	muffin-bay-driftwood.example.com	feather-beam-cod.example.com	-	muffin-bay-driftwood.example.com/mfrom/pass	own
+kotare/1	2026-11-28T12:00:00Z	record	0ffa9a6918fe598c	dmarc	Enterprise Outlook	158e3e9ca2094ebdb53c80ec6f151eb2	2026-11-25T00:00:00Z	2026-11-26T00:00:00Z	154.8.174.16	1	none	fail	pass	muffin-bay-driftwood.example.com	muffin-bay-driftwood.example.com	honey-quarry-diamond.example.com	-	muffin-bay-driftwood.example.com/mfrom/pass	own
+kotare/1	2026-11-28T12:00:00Z	alert	0ffa9a6918fe598c	own-dkim	postmaster@example.com	own-dkim in Enterprise Outlook report 158e3e9ca2094ebdb53c80ec6f151eb2
+== mail.1
+args: -oi -- postmaster@example.com
+To: postmaster@example.com
+Subject: kotare: own-dkim in Enterprise Outlook report 158e3e9ca2094ebdb53c80ec6f151eb2
+Auto-Submitted: auto-generated
+Content-Type: text/plain; charset=us-ascii
+
+Rule:        own-dkim
+Report:      Enterprise Outlook 158e3e9ca2094ebdb53c80ec6f151eb2
+Period:      2026-11-25T00:00:00Z to 2026-11-26T00:00:00Z
+Header From: muffin-bay-driftwood.example.com
+Envelope:    from muffin-bay-driftwood.example.com, to feather-beam-cod.example.com
+Source:      154.8.174.16, 1 message, disposition none
+Evaluated:   DKIM fail, SPF pass
+DKIM:        -
+SPF:         muffin-bay-driftwood.example.com/mfrom/pass
+
+Rule:        own-dkim
+Report:      Enterprise Outlook 158e3e9ca2094ebdb53c80ec6f151eb2
+Period:      2026-11-25T00:00:00Z to 2026-11-26T00:00:00Z
+Header From: muffin-bay-driftwood.example.com
+Envelope:    from muffin-bay-driftwood.example.com, to honey-quarry-diamond.example.com
+Source:      154.8.174.16, 1 message, disposition none
+Evaluated:   DKIM fail, SPF pass
+DKIM:        -
+SPF:         muffin-bay-driftwood.example.com/mfrom/pass
+== quarantine
+== ping
