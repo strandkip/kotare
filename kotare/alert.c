@@ -194,6 +194,15 @@ record_block(struct buf *b, unsigned int rule, const struct line *l)
 	put(b, l, 9);
 	buf_adds(b, "\nHeader From: ");
 	put(b, l, 15);
+	buf_adds(b, "\nEnvelope:    ");
+	if (is(l, 16, "-") && is(l, 17, "-"))
+		buf_addc(b, '-');
+	else {
+		buf_adds(b, "from ");
+		put(b, l, 16);
+		buf_adds(b, ", to ");
+		put(b, l, 17);
+	}
 	buf_adds(b, "\nSource:      ");
 	put(b, l, 10);
 	buf_adds(b, ", ");

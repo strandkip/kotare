@@ -172,6 +172,9 @@ regress/ directory, to the reports address and look:
     $ tail /var/log/kotare
 
 A message kotare cannot use, such as plain text, is forwarded to the
-alert address with "X-Kotare: no-report" at the top.  kotare -t reads a
-message on standard input and prints what it would log, without
-logging, mailing or forwarding anything.
+alert address with "X-Kotare: no-report" at the top.  Most of it is
+spam, and your mail provider may file it as junk, so if you want to
+read it, add a filter on that header.
+
+kotare -t reads a message on standard input and prints what it would
+log, without logging, mailing or forwarding anything.
