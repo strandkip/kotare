@@ -12,10 +12,8 @@ sentry; the word also named a pā's lookout platform.
 
 ## Status
 
-Not yet usable.  This tree is a skeleton: kotare(8) defers every
-message, and the consumers print that they are not written.  The
-design is in the requirements and functional specification, which will
-move into this repository as the code arrives.
+Complete against its specification and under test on OpenBSD; not
+yet released.  The event log format is `kotare/1`.
 
 ## Building
 
@@ -27,6 +25,11 @@ On OpenBSD, with the base system only:
 The regress suite also runs on Linux:
 
     cd regress && make test
+
+## Installing
+
+[pkg/README](pkg/README) walks through the rest: the `_kotare` user,
+`kotare.conf`, smtpd, DNS, log rotation, cron and the graphs.
 
 ## Licence
 

@@ -60,20 +60,15 @@ check() {
 
 # The checks that use no awk of their own choosing come first.
 
-# The event-log reader is the same in kotare-digest and kotare-rollup,
-# and the awk part of it in kotare-graph too.
+# The log reader is the same in all three.
 reader() {
-  sed -n '/^# --- Reading the event log/,/^# --- End of the shared part/p' "$1"
-}
-awkpart() {
-  sed -n "/^READ_AWK='\$/,/^'\$/p" "$1"
+  sed -n '/^# --- Reading a log/,/^# --- End of the shared part/p' "$1"
 }
 reader ../kotare-digest/kotare-digest.sh >"$tmp/r1"
 reader ../kotare-rollup/kotare-rollup.sh >"$tmp/r2"
-check "shared reader" "$tmp/r1" "$tmp/r2"
-awkpart ../kotare-digest/kotare-digest.sh >"$tmp/a1"
-awkpart ../kotare-graph/kotare-graph.sh >"$tmp/a2"
-check "shared date functions" "$tmp/a1" "$tmp/a2"
+reader ../kotare-graph/kotare-graph.sh >"$tmp/r3"
+check "shared reader, rollup" "$tmp/r1" "$tmp/r2"
+check "shared reader, graph" "$tmp/r1" "$tmp/r3"
 
 # TC-C11: no gawk or GNU extensions in the scripts.
 if grep -n -E '(gensub|asort|asorti|strftime|systime|mktime|PROCINFO|IGNORECASE|FPAT|BEGINFILE|ENDFILE|@include|@load|nextfile|\|&|--re-interval|sort -V|sed -i|head -c|tail -c|grep -P|local )' \
@@ -175,6 +170,18 @@ STUB
     fi
   fi
   rm -rf "$tmp/g"
+
+  # The same months split between the rollup log and two rotated
+  # copies, as newsyslog(8) leaves them.
+  mkdir "$tmp/g" "$tmp/rot"
+  sed -n '1,150p' logs/year.rollup | gzip >"$tmp/rot/rollup.1.gz"
+  sed -n '151,300p' logs/year.rollup >"$tmp/rot/rollup.0"
+  sed -n '301,$p' logs/year.rollup >"$tmp/rot/rollup"
+  $graph -i "$tmp/rot/rollup" -o "$tmp/g" >"$tmp/got" 2>&1
+  echo "exit $?" >>"$tmp/got"
+  (cd "$tmp/g" && ls -A && cksum *) >>"$tmp/got"
+  check "$a: graph, rotated" logs/year.graph "$tmp/got"
+  rm -rf "$tmp/g" "$tmp/rot"
 }
 
 consumers awk

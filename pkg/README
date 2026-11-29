@@ -1,0 +1,177 @@
++-------------------------------------------------------------------------------
+| Running kotare on OpenBSD
++-------------------------------------------------------------------------------
+
+kotare reads the DMARC aggregate reports and SMTP TLS reports that
+other mail operators send about mail from your domains.  smtpd(8) hands
+each report message to kotare(8), which writes it to an event log and
+mails you only when something needs attention.  Three scripts read the
+log: kotare-digest(8) for a weekly summary, kotare-rollup(8) for daily
+totals, and kotare-graph(8) for SVG graphs.
+
+This walkthrough sets all of it up on one mail server.  The examples
+use example.org as the domain you send mail from, reports@example.org
+as the address reports go to, and postmaster@example.org for alerts.
+Each step names the manual page with the details.
+
+Installing
+==========
+
+From the package, the _kotare user is created for you.  From the
+source tree, build and install as root, then create the user:
+
+    $ make
+    # make install
+    # useradd -s /sbin/nologin -d /var/empty -c "kotare reports" _kotare
+
+kotare(8) is installed as /usr/local/libexec/kotare and the three
+scripts in /usr/local/sbin.
+
+Configuration
+=============
+
+Write /etc/kotare.conf, readable by _kotare.  It needs your domains,
+the addresses your mail leaves from, the DKIM selectors you sign with,
+and where to send alerts:
+
+    domain "example.org"
+
+    source 192.0.2.25
+    source 2001:db8::25
+
+    dkim "example.org" selector "s2026"
+
+    alert to "postmaster@example.org"
+
+Check it:
+
+    # /usr/local/libexec/kotare -n
+
+See kotare.conf(5) for the rest: forwarding mail that holds no report,
+a quarantine directory for reports that cannot be read, syslog instead
+of a log file, and a ping for a dead man's switch.
+
+The event log
+=============
+
+kotare runs as _kotare and appends to /var/log/kotare, which it cannot
+create there itself:
+
+    # install -o _kotare -g wheel -m 640 /dev/null /var/log/kotare
+    # install -o _kotare -g wheel -m 640 /dev/null /var/log/kotare-rollup
+
+smtpd
+=====
+
+Add an action and a match rule to /etc/mail/smtpd.conf, above the
+rules that deliver local mail:
+
+    action "kotare" mda "/usr/local/libexec/kotare" user "_kotare" \
+        alias <aliases>
+    match from any for rcpt-to "reports@example.org" action "kotare"
+
+The alias option needs the reports address to map to a user in
+/etc/mail/aliases, or smtpd refuses the mail:
+
+    reports: _kotare
+
+Then:
+
+    # newaliases
+    # smtpd -n && rcctl restart smtpd
+
+kotare exits 0 once a message is dealt with and 75 when it should be
+tried again, so smtpd keeps a report queued while, for example, the
+log cannot be written.  /var/log/maillog records each delivery.
+
+DNS
+===
+
+Ask for reports in your DMARC and TLS reporting records:
+
+    _dmarc.example.org.     TXT "v=DMARC1; p=quarantine; rua=mailto:reports@example.org"
+    _smtp._tls.example.org. TXT "v=TLSRPTv1; rua=mailto:reports@example.org"
+
+If reports for another domain, say example.net, go to the same
+address, example.org must also say it takes them (RFC 7489, section
+7.1), or receivers will not send them:
+
+    example.net._report._dmarc.example.org. TXT "v=DMARC1"
+
+TLS reports come only from receivers that check your MTA-STS policy
+or DANE records; without either there are few or none.
+
+Log rotation
+============
+
+Retention is declared here and nowhere else: 45 days of events and 13
+months of rollups.  Add to /etc/newsyslog.conf:
+
+    /var/log/kotare          _kotare:wheel  640  45  *  $D0  Z
+    /var/log/kotare-rollup   _kotare:wheel  640  13  *  $M1D0 Z
+
+kotare opens the log for each message, so no process needs a signal.
+The scripts read the rotated copies, compressed or not, as well as the
+current file.
+
+Syslog instead of a file
+========================
+
+With "log syslog" in kotare.conf, lines go to syslogd(8) at facility
+local3, priority info.  Send them to their own file in
+/etc/syslog.conf:
+
+    local3.info                                     /var/log/kotare
+
+then create the file as above and run "rcctl restart syslogd".  The
+newsyslog line is the same; the scripts strip the syslog prefix.
+kotare's own errors always go to /var/log/maillog.
+
+Cron
+====
+
+Run the scripts from _kotare's crontab ("crontab -u _kotare -e"): the
+rollup daily, the graphs after it, and the digest once a week.
+
+    30  0  *  *  *  /usr/local/sbin/kotare-rollup
+    45  0  *  *  *  /usr/local/sbin/kotare-graph -o /var/www/htdocs/kotare
+    0   7  *  *  1  /usr/local/sbin/kotare-digest -t postmaster@example.org
+
+The rollup counts a day three days back, so that late reports are in.
+
+Graphs on the web
+=================
+
+kotare-graph writes into a directory that must exist and that _kotare
+can write:
+
+    # install -d -o _kotare -g daemon -m 755 /var/www/htdocs/kotare
+
+and httpd(8) can serve it, in /etc/httpd.conf:
+
+    server "reports.example.org" {
+            listen on * tls port 443
+            tls {
+                    certificate "/etc/ssl/reports.example.org.fullchain.pem"
+                    key "/etc/ssl/private/reports.example.org.key"
+            }
+            root "/htdocs/kotare"
+    }
+
+The graphs are plain SVG with no scripts.  They show which receivers
+see your mail and from where, so put the server behind authentication
+or keep it private if that matters to you.
+
+Checking it works
+=================
+
+Send any report message, or one of the cases in the source tree's
+regress/ directory, to the reports address and look:
+
+    $ tail /var/log/maillog
+    $ tail /var/log/kotare
+
+A message kotare cannot use, such as plain text, is forwarded to the
+alert address with "X-Kotare: no-report" at the top.  kotare -t reads a
+message on standard input and prints what it would log, without
+logging, mailing or forwarding anything.
