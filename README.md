@@ -33,9 +33,10 @@ The regress suite also runs on Linux:
 
 ## Licence
 
-ISC; see [LICENSE](LICENSE).
+ISC; see [LICENCE](LICENCE).
 
-kotare is written mostly with an AI model.  It is not settled whether
-copyright applies to such code; where it does, these are the terms.
-For that reason it is offered to OpenBSD as a port, with this disclosed,
+kotare is written mostly with an AI model. It is not settled whether
+copyright applies to such code. Where it does, these are the terms, and
+where it does not, nothing restricts its use: the end of LICENCE says
+so. For that reason it is offered to OpenBSD as a port, with this disclosed,
 and never proposed for the base system.
