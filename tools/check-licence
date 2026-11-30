@@ -14,10 +14,16 @@
 # ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 # OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 #
+# Where any part of this software is not protected by copyright, the
+# author claims no rights in it, and anyone may use, copy, modify and
+# distribute it for any purpose without restriction. The disclaimer
+# above applies to it too.
+#
 # check-licence: copied from strandkip/conventions; do not edit here.
 # Check that a git repository has an ISC LICENCE file,
 # ending with the paragraph for parts in which no copyright subsists,
-# and that every source file it tracks carries the ISC permission notice.
+# and that every source file it tracks carries the ISC permission notice
+# followed by that paragraph.
 #
 # usage: check-licence [directory]
 #
@@ -85,8 +91,11 @@ git ls-files >"$list" || exit 2
 while IFS= read -r f; do
 	is_source "$f" || continue
 	ignored "$f" && continue
-	if ! head -n 30 "$f" | grep -Eq "$notice"; then
+	if ! head -n 40 "$f" | grep -Eq "$notice"; then
 		echo "$f: no licence header"
+		status=1
+	elif ! head -n 40 "$f" | grep -q "$noclaim"; then
+		echo "$f: no paragraph for parts without copyright in its header"
 		status=1
 	fi
 done <"$list"
