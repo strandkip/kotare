@@ -107,10 +107,12 @@ Log rotation
 Retention is declared here and nowhere else: 45 days of events and 13
 months of rollups.  Add to /etc/newsyslog.conf:
 
-    /var/log/kotare          _kotare:wheel  640  45  *  $D0  Z
-    /var/log/kotare-rollup   _kotare:wheel  640  13  *  $M1D0 Z
+    /var/log/kotare          _kotare:wheel  640  45  *  $D0  ZB
+    /var/log/kotare-rollup   _kotare:wheel  640  13  *  $M1D0 ZB
 
 kotare opens the log for each message, so no process needs a signal.
+B stops newsyslog writing its own "logfile turned over" line into
+the new file.
 The scripts read the rotated copies, compressed or not, as well as the
 current file.
 
