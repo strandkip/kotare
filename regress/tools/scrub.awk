@@ -23,8 +23,11 @@
 # through tui(1), and re-encode the parts that carry text.  Used by
 # mkcase.sh; see there.
 #
-# Variables: tui (the tui command line to run), tmp (a private scratch
-# directory), tools (the directory holding rezip.sh).  Base64 parts of
+# Environment: SCRUB_TMP (a private scratch directory, holding "tui",
+# a script that runs tui(1) as a filter) and SCRUB_TOOLS (the directory
+# holding rezip.sh).  Commands name them as "$SCRUB_TMP" and so on, for
+# the shell to expand, so that no path is pasted into a command line
+# unquoted.  Base64 parts of
 # type text/*, gzip or zip are decoded, passed through tui and
 # re-encoded, and so are RFC 2047 encoded words in "B" form.  Encodings
 # that would hide a name from tui, or from mkcase.sh's checks, stop the
@@ -36,6 +39,10 @@ BEGIN {
       "content-id content-description", k, " ")
   for (i in k)
     keep[k[i]] = 1
+  tmp = ENVIRON["SCRUB_TMP"]
+  if (tmp == "" || ENVIRON["SCRUB_TOOLS"] == "")
+    fail("SCRUB_TMP and SCRUB_TOOLS must be set")
+  tui = "sh \"$SCRUB_TMP/tui\""
   state = "top"
   nb = 0
   nh = 0
@@ -47,7 +54,7 @@ function rewrite(s,    f)
   f = tmp "/seg"
   printf "%s\n", s > f
   close(f)
-  return capture(tui " < " f)
+  return capture(tui " < \"$SCRUB_TMP/seg\"")
 }
 
 function fail(msg)
@@ -100,11 +107,11 @@ function rewrite_header(h,    out, word, pre, cs, f)
     cs = substr(word, length(pre) + 1, length(word) - length(pre) - 2)
     printf "%s\n", cs > f
     close(f)
-    printf "%s", rewrite(capture("openssl base64 -d -A < " f)) > f
+    printf "%s", rewrite(capture("openssl base64 -d -A < \"$SCRUB_TMP/word\"")) > f
     close(f)
-    out = out pre capture("openssl base64 -A < " f) "?="
+    out = out pre capture("openssl base64 -A < \"$SCRUB_TMP/word\"") "?="
   }
-  system("rm -f " f)
+  system("rm -f \"$SCRUB_TMP/word\"")
   return out rewrite(h)
 }
 
@@ -151,37 +158,37 @@ function emit_headers(top,    i, name, ctype, cte)
   return classify(ctype, cte)
 }
 
-function flush(    f, g, z, cmd, l)
+function flush(    f, z, cmd, l)
 {
   if (mode != "gz" && mode != "b64" && mode != "zip") {
     nbody = 0
     return
   }
   f = tmp "/part.b64"
-  g = tmp "/part.out"
   for (l = 1; l <= nbody; l++)
     print body[l] > f
   close(f)
   if (mode == "zip")
-    z = "openssl base64 -d < " f " | sh " tools "/rezip.sh -f '" tui "'"
+    z = "openssl base64 -d < \"$SCRUB_TMP/part.b64\" |" \
+        " sh \"$SCRUB_TOOLS/rezip.sh\" -f '" tui "'"
   else if (mode == "gz")
-    z = "openssl base64 -d < " f " | gzip -dc | " tui
+    z = "openssl base64 -d < \"$SCRUB_TMP/part.b64\" | gzip -dc | " tui
   else
-    z = "openssl base64 -d < " f " | " tui
-  if (system(z " > " g) != 0)
+    z = "openssl base64 -d < \"$SCRUB_TMP/part.b64\" | " tui
+  if (system(z " > \"$SCRUB_TMP/part.out\"") != 0)
     fail("cannot rewrite " mode " part")
   if (mode == "zip")
-    cmd = "openssl base64 -e < " g
+    cmd = "openssl base64 -e < \"$SCRUB_TMP/part.out\""
   else {
     if (mode == "gz")
-      cmd = "gzip -nc < " g " | openssl base64 -e"
+      cmd = "gzip -nc < \"$SCRUB_TMP/part.out\" | openssl base64 -e"
     else
-      cmd = "openssl base64 -e < " g
+      cmd = "openssl base64 -e < \"$SCRUB_TMP/part.out\""
   }
   while ((cmd | getline l) > 0)
     print l
   close(cmd)
-  system("rm -f " f " " g)
+  system("rm -f \"$SCRUB_TMP/part.b64\" \"$SCRUB_TMP/part.out\"")
   nbody = 0
 }
 

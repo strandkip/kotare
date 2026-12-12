@@ -91,6 +91,9 @@ The IDs in brackets are the test cases in the specification.
   f13-zip-plain-text  application/zip holding plain text (TC-F13)
   f13-zip-no-report   a zip whose only member is readme.txt
   f13-gzip-plain-text gzip holding plain text
+  f14-forwarded       p05 forwarded as an attachment, in a
+                      message/rfc822 part: no-report, since kotare
+                      does not look inside attached messages
   f10-tls-no-report-id   a TLS report with no report-id
   f10-tls-no-policies    no policies member
   f10-tls-no-domain      a policy with no policy-domain
