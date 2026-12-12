@@ -154,6 +154,24 @@ STUB
   check "$a: rollup, twice" "$tmp/before" "$tmp/rollup"
   rm -f "$tmp/rollup" "$tmp/before"
 
+  # A day that is not on the calendar is refused, not rolled up as
+  # nothing; 29 February is on it in a leap year.
+  for d in 2026-02-29 2026-02-30 2026-13-01 2026-04-31 2026-00-10; do
+    if $rollup -l logs/midnight.log -o "$tmp/rollup" -D $d 2>/dev/null ||
+        [ -e "$tmp/rollup" ]; then
+      echo "FAIL $a: rollup, $d is not a day"
+      status=1
+    else
+      echo "ok   $a: rollup, $d is not a day"
+    fi
+  done
+  if $rollup -l logs/midnight.log -o - -D 2028-02-29 >/dev/null; then
+    echo "ok   $a: rollup, 2028-02-29 is a day"
+  else
+    echo "FAIL $a: rollup, 2028-02-29 is a day"
+    status=1
+  fi
+
   # TC-C10: graphs from thirteen months of rollups, some lines outside
   # the period and two with domains that must not become file names.
   mkdir "$tmp/g"

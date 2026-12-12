@@ -54,6 +54,20 @@ case $day in
 ''|[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;;
 *) usage ;;
 esac
+# A day that is on the calendar, or a mistyped one would match nothing
+# and write nothing, without a word.
+if [ -n "$day" ] && ! printf '%s\n' "$day" | awk -F- '{
+	y = $1 + 0; m = $2 + 0; d = $3 + 0
+	if (m == 2)
+		n = ((y % 4 == 0 && y % 100 != 0) || y % 400 == 0) ? 29 : 28
+	else if (m == 4 || m == 6 || m == 9 || m == 11)
+		n = 30
+	else
+		n = 31
+	exit !(m >= 1 && m <= 12 && d >= 1 && d <= n)
+}'; then
+	usage
+fi
 
 # --- Reading a log and its rotated copies: the same in kotare-digest,
 # kotare-rollup and kotare-graph.
