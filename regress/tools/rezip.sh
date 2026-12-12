@@ -101,7 +101,8 @@ nlen=$(num "$tmp/in" 26 2)
 xlen=$(num "$tmp/in" 28 2)
 [ "$method" -eq 8 ] || die "member is not deflated"
 [ $((flags & 9)) -eq 0 ] || die "encrypted or uses a data descriptor"
-[ "$csize" -ne 4294967295 ] || die "ZIP64 is not supported"
+[ "$csize" -ne 4294967295 ] && [ "$usize" -ne 4294967295 ] ||
+  die "ZIP64 is not supported"
 off=$((30 + nlen + xlen))
 next=$((off + csize))
 [ "$(num "$tmp/in" "$next" 4)" -eq 33639248 ] || die "more than one member"

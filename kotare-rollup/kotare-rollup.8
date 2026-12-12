@@ -44,6 +44,8 @@ to arrive.
 If the rollup log already holds the day,
 .Nm
 writes nothing, so running it twice is harmless.
+Only the rollup log itself is checked, not its rotated copies, so a day
+rolled up again after the log has been rotated is written twice.
 .Pp
 The options are as follows:
 .Bl -tag -width Ds
@@ -52,6 +54,8 @@ Roll up
 .Ar date ,
 as
 .Ar YYYY-MM-DD .
+A date that is not on the calendar, such as 2026-02-30, is refused,
+and nothing is written.
 .It Fl L Ar days
 Roll up the day
 .Ar days
