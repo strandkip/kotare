@@ -195,6 +195,13 @@ the same on every run.
 .Pp
 Report parts are found in the message by their content, their
 Content-Type or their file name, and may be gzip or zip compressed.
+A message attached whole, as a
+.Ql message/rfc822
+part, is not looked inside, since its signatures would be checked as
+the forwarder's, not the reporter's.
+So a report forwarded as an attachment is mail with no report in it.
+To pass a report on by hand, redirect it (some mail programs call this
+bounce or resend), which keeps the message as the reporter sent it.
 Parsing is done in a child process that holds only the
 .Qq stdio
 .Xr pledge 2
