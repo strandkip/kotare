@@ -101,12 +101,22 @@ here=$(cd "$(dirname "$0")" && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
-tui="${TUI:-tui} -din -K $keep -k $tkey"
-if [ -n "$words" ]; then
-  tui="$tui -W $words"
+# scrub.awk builds shell commands, so it takes paths from the
+# environment and quotes them there, rather than pasting them in.
+SCRUB_TUI=${TUI:-tui}
+SCRUB_KEEP=$keep
+SCRUB_KEY=$tkey
+SCRUB_WORDS=$words
+SCRUB_TMP=$tmp
+SCRUB_TOOLS=$here
+export SCRUB_TUI SCRUB_KEEP SCRUB_KEY SCRUB_WORDS SCRUB_TMP SCRUB_TOOLS
+cat >"$tmp/tui" <<'EOF'
+if [ -n "$SCRUB_WORDS" ]; then
+  exec "$SCRUB_TUI" -din -K "$SCRUB_KEEP" -k "$SCRUB_KEY" -W "$SCRUB_WORDS"
 fi
-awk -v tui="$tui" -v tmp="$tmp" -v tools="$here" -f "$here/scrub.awk" \
-    >"$tmp/msg"
+exec "$SCRUB_TUI" -din -K "$SCRUB_KEEP" -k "$SCRUB_KEY"
+EOF
+awk -f "$here/scrub.awk" >"$tmp/msg"
 
 # Check that nothing listed in check survives: in the text as it
 # stands, in any base64 run (a part body, or an encoded word in a
