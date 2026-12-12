@@ -62,3 +62,10 @@ tui's job: if it misses something, fix tui, not mkcase.
 
 `make` builds with `bsd.prog.mk` on OpenBSD.  `make test` at the top,
 or `make test` in `regress/` on any system, runs the suite.
+
+## Review
+
+`.github/workflows/review.yml` has Lumo review each pull request once,
+when it is opened or marked ready, as strandkip/conventions decision
+0011 describes. Check each finding against the code and answer it by
+number before changing anything; add the label `review` to ask again.
