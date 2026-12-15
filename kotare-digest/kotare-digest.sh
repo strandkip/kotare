@@ -60,6 +60,8 @@ done
 case $to in
 -*|*[[:space:][:cntrl:]]*) usage ;;
 esac
+# The graphs go only in the HTML.
+[ -z "$graphs" ] || [ "$html" = 1 ] || usage
 
 # --- Reading a log and its rotated copies: the same in kotare-digest,
 # kotare-rollup and kotare-graph.
@@ -548,11 +550,30 @@ END {
 }
 '
 
-# Quoted-printable (RFC 2045), for ASCII lines of any length.
+# Quoted-printable (RFC 2045), for lines of any length.  Plain ASCII
+# needs only "=" encoded; any other byte, as an SVG named with -g may
+# hold, is encoded one character at a time.  An encoded line never has
+# "=_", which the boundary relies on.
 QP_AWK='
+BEGIN {
+	for (i = 1; i < 256; i++)
+		hex[sprintf("%c", i)] = sprintf("=%02X", i)
+}
 {
 	s = $0
-	gsub(/=/, "=3D", s)
+	if (s ~ /^[\t -~]*$/)
+		gsub(/=/, "=3D", s)
+	else {
+		t = ""
+		for (i = 1; i <= length(s); i++) {
+			c = substr(s, i, 1)
+			if (c == "=" || (c != "\t" && c !~ /[ -~]/))
+				t = t hex[c]
+			else
+				t = t c
+		}
+		s = t
+	}
 	while (length(s) > 75) {
 		n = 75
 		if (substr(s, n - 1, 1) == "=")
@@ -605,6 +626,16 @@ if [ -z "$to" ]; then
 		cat "$tmp/digest"
 	fi
 	exit
+fi
+if [ "$html" = 0 ]; then
+	{
+		printf 'To: %s\n' "$to"
+		printf 'Subject: kotare digest to %s\n' "$now"
+		printf 'Auto-Submitted: auto-generated\n'
+		printf 'Content-Type: text/plain; charset=us-ascii\n\n'
+		cat "$tmp/digest"
+	} | "${KOTARE_SENDMAIL:-/usr/sbin/sendmail}" -oi -- "$to" || exit 1
+	exit 0
 fi
 awk -v src=cid: -v sfx=@kotare "$HTML_AWK" "$tmp/hrecords" | awk "$QP_AWK" \
     >"$tmp/html" || exit 1

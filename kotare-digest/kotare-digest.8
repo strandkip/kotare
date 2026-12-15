@@ -60,23 +60,32 @@ is counted once: its first copy is kept.
 The options are as follows:
 .Bl -tag -width Ds
 .It Fl H
-Write the digest to standard output as HTML instead of plain text.
+Write the digest as HTML too.
+On standard output, the HTML takes the place of the plain text.
+With
+.Fl t ,
+the mail carries the digest twice, as plain text and as HTML, in a
+.Ql multipart/alternative
+message, so that a mail reader shows whichever it prefers.
+The HTML lays each table row out as a short block, to read on a
+narrow screen, and adds a bar chart of the messages reported on each
+day.
 .It Fl d Ar days
 Summarise the last
 .Ar days
 days.
 The default is 7.
 .It Fl g Ar directory
-Add to the HTML the graphs that
+With
+.Fl H ,
+add to the HTML the graphs that
 .Xr kotare-graph 8
 drew in
 .Ar directory :
 each SVG file there whose name holds only letters, digits, dots,
 hyphens and underscores, in order of name.
 In the mail they travel as parts of the message, shown in place;
-on standard output, with
-.Fl H ,
-the HTML names the files.
+on standard output the HTML names the files.
 Some mail readers do not show SVG.
 .It Fl l Ar log
 Read
@@ -94,12 +103,9 @@ Mail the digest to
 with
 .Xr sendmail 8
 instead of writing it to standard output.
-The mail carries the digest twice, as plain text and as HTML, in a
-.Ql multipart/alternative
-message, so that a mail reader shows whichever it prefers.
-The HTML lays each table row out as a short block, to read on a
-narrow screen, and adds a bar chart of the messages reported on each
-day.
+Without
+.Fl H ,
+the mail is plain text alone.
 .El
 .Pp
 The digest has these sections, in this order:

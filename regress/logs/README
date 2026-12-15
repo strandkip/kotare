@@ -16,11 +16,14 @@ set to 2026-11-28T12:00:00Z.
                   (TC-C04)
   week.html       the week's digest as HTML (-H)
   day.mail        the last day's digest, mailed to a sendmail stub,
-                  as plain text and quoted-printable HTML
+                  as plain text
+  day-html.mail   the same with -H: plain text and quoted-printable
+                  HTML
   graphs.mail     the MIME structure of that digest mailed with the
-                  graphs of year.rollup (-g): text, then HTML with
+                  graphs of year.rollup (-H -g): text, then HTML with
                   each SVG inline
-  usage.digest    an address that looks like an option: refused
+  usage.digest    an address that looks like an option, or -g
+                  without -H: refused
   midnight.log    reports beginning at 23:00 on the 26th and at
                   midnight on the 27th, one of them retried, and a TLS
                   report with a field from a later version
