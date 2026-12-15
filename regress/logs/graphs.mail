@@ -1,0 +1,42 @@
+exit 0
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="=_kotare_3063380765.a"
+--=_kotare_3063380765.a
+Content-Type: text/plain; charset=us-ascii
+--=_kotare_3063380765.a
+Content-Type: multipart/related; type="text/html"; boundary="=_kotare_3063380765.r"
+--=_kotare_3063380765.r
+Content-Type: text/html; charset=us-ascii
+Content-Transfer-Encoding: quoted-printable
+<p style=3D"margin:8px 0"><img src=3D"cid:example.com-dmarc.svg@kotare" alt=
+<p style=3D"margin:8px 0"><img src=3D"cid:example.com-own.svg@kotare" alt=
+<p style=3D"margin:8px 0"><img src=3D"cid:example.com-tls.svg@kotare" alt=
+<p style=3D"margin:8px 0"><img src=3D"cid:example.org-dmarc.svg@kotare" alt=
+<p style=3D"margin:8px 0"><img src=3D"cid:example.org-own.svg@kotare" alt=
+--=_kotare_3063380765.r
+Content-Type: image/svg+xml; name="example.com-dmarc.svg"
+Content-Transfer-Encoding: quoted-printable
+Content-ID: <example.com-dmarc.svg@kotare>
+Content-Disposition: inline; filename="example.com-dmarc.svg"
+--=_kotare_3063380765.r
+Content-Type: image/svg+xml; name="example.com-own.svg"
+Content-Transfer-Encoding: quoted-printable
+Content-ID: <example.com-own.svg@kotare>
+Content-Disposition: inline; filename="example.com-own.svg"
+--=_kotare_3063380765.r
+Content-Type: image/svg+xml; name="example.com-tls.svg"
+Content-Transfer-Encoding: quoted-printable
+Content-ID: <example.com-tls.svg@kotare>
+Content-Disposition: inline; filename="example.com-tls.svg"
+--=_kotare_3063380765.r
+Content-Type: image/svg+xml; name="example.org-dmarc.svg"
+Content-Transfer-Encoding: quoted-printable
+Content-ID: <example.org-dmarc.svg@kotare>
+Content-Disposition: inline; filename="example.org-dmarc.svg"
+--=_kotare_3063380765.r
+Content-Type: image/svg+xml; name="example.org-own.svg"
+Content-Transfer-Encoding: quoted-printable
+Content-ID: <example.org-own.svg@kotare>
+Content-Disposition: inline; filename="example.org-own.svg"
+--=_kotare_3063380765.r--
+--=_kotare_3063380765.a--

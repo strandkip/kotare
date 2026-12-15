@@ -114,6 +114,11 @@ consumers() {
   echo "exit $?" >>"$tmp/got"
   check "$a: digest, syslog form" logs/week.digest "$tmp/got"
 
+  # The same week as HTML, as the mailed digest carries it.
+  $digest -H -l logs/week.log >"$tmp/got" 2>&1
+  echo "exit $?" >>"$tmp/got"
+  check "$a: digest, HTML" logs/week.html "$tmp/got"
+
   # TC-C04: a window with nothing in it.
   KOTARE_NOW=2026-12-28T12:00:00Z $digest -l logs/week.log >"$tmp/got" 2>&1
   echo "exit $?" >>"$tmp/got"
@@ -131,6 +136,19 @@ STUB
   echo "exit $?" >>"$tmp/got"
   cat "$tmp/mail" >>"$tmp/got"
   check "$a: digest, mailed" logs/day.mail "$tmp/got"
+
+  # The same, with HTML as well.
+  STUB_OUT=$tmp/mail KOTARE_SENDMAIL=$tmp/sendmail \
+      $digest -H -l logs/week.log -d 1 -t postmaster@example.com \
+      >"$tmp/got" 2>&1
+  echo "exit $?" >>"$tmp/got"
+  cat "$tmp/mail" >>"$tmp/got"
+  check "$a: digest, mailed with HTML" logs/day-html.mail "$tmp/got"
+
+  # Graphs without HTML have nowhere to go.
+  $digest -l logs/week.log -g logs >"$tmp/got" 2>&1
+  echo "exit $?" >>"$tmp/got"
+  check "$a: digest, graphs without HTML" logs/usage.digest "$tmp/got"
 
   # An address that could be taken for an option.
   $digest -l logs/week.log -t -oQ/tmp >"$tmp/got" 2>&1
@@ -192,7 +210,74 @@ STUB
       status=1
     fi
   fi
+
+  # The digest mailed with those graphs: their place in the message.
+  STUB_OUT=$tmp/mail KOTARE_SENDMAIL=$tmp/sendmail \
+      $digest -H -l logs/week.log -d 1 -g "$tmp/g" -t postmaster@example.com \
+      >"$tmp/got" 2>&1
+  echo "exit $?" >>"$tmp/got"
+  grep -E '^(--|Content-|MIME-|<p style=3D"margin:8px 0"><img)' \
+      "$tmp/mail" >>"$tmp/got"
+  check "$a: digest, mailed with graphs" logs/graphs.mail "$tmp/got"
   rm -rf "$tmp/g"
+
+  # Quoted-printable, decoded again: an SVG made to catch the encoder
+  # out, with "=" where a line is split, a run of "=", "=_", trailing
+  # space and tab, and bytes above 0x7f.
+  mkdir "$tmp/q"
+  {
+    for n in 72 73 74 75 76; do
+      awk -v n=$n 'BEGIN { s = ""; while (length(s) < n) s = s "a"
+        print s "=b=c" }'
+    done
+    awk 'BEGIN { s = ""; while (length(s) < 200) s = s "="; print s }'
+    printf 'x=_y and caf\303\251 \n'
+    printf 'tab\t\n'
+    printf '\200\377=\300 all high, and long enough to be split at least once, yes\n'
+  } >"$tmp/q/odd.svg"
+  STUB_OUT=$tmp/mail KOTARE_SENDMAIL=$tmp/sendmail \
+      $digest -H -l logs/week.log -d 1 -g "$tmp/q" -t postmaster@example.com \
+      >/dev/null 2>&1
+  awk -v want="$tmp/q/odd.svg" -v long="$tmp/long" -v under="$tmp/under" '
+    BEGIN { for (i = 1; i < 256; i++) chr[sprintf("%02X", i)] = sprintf("%c", i) }
+    /^--=_kotare_/ { body = 0; next }
+    /^Content-Disposition: inline; filename="odd.svg"$/ { hdr = 1; next }
+    hdr && $0 == "" { hdr = 0; body = 1; next }
+    !body { next }
+    {
+      if (length($0) > 76 || $0 ~ /[^\t -~]/)
+        print > long
+      if (index($0, "=_"))
+        print > under
+      line[++nl] = $0
+    }
+    END {
+      # The newline before a boundary belongs to the boundary.
+      nl--
+      out = ""
+      for (j = 1; j <= nl; j++) {
+        s = line[j]
+        soft = s ~ /=$/
+        if (soft)
+          s = substr(s, 1, length(s) - 1)
+        while ((k = index(s, "=")) > 0) {
+          out = out substr(s, 1, k - 1) chr[substr(s, k + 1, 2)]
+          s = substr(s, k + 3)
+        }
+        out = out s
+        if (!soft) {
+          printf "%s\n", out
+          out = ""
+        }
+      }
+    }' "$tmp/mail" >"$tmp/got"
+  check "$a: digest, quoted-printable round trip" "$tmp/q/odd.svg" "$tmp/got"
+  if [ -s "$tmp/long" ] || [ -s "$tmp/under" ]; then
+    echo "FAIL $a: quoted-printable line over 76, not ASCII, or with =_"
+    cat "$tmp/long" "$tmp/under" 2>/dev/null
+    status=1
+  fi
+  rm -rf "$tmp/q" "$tmp/long" "$tmp/under"
 
   # The same months split between the rollup log and two rotated
   # copies, as newsyslog(8) leaves them.

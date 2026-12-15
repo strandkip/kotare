@@ -1,2 +1,2 @@
-usage: kotare-digest [-d days] [-l log] [-s days] [-t address]
+usage: kotare-digest [-H] [-d days] [-g directory] [-l log] [-s days] [-t address]
 exit 1

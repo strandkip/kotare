@@ -137,9 +137,14 @@ rollup daily, the graphs after it, and the digest once a week.
 
     30  0  *  *  *  /usr/local/sbin/kotare-rollup
     45  0  *  *  *  /usr/local/sbin/kotare-graph -o /var/www/htdocs/kotare
-    0   7  *  *  1  /usr/local/sbin/kotare-digest -t postmaster@example.org
+    0   7  *  *  1  /usr/local/sbin/kotare-digest -H -g /var/www/htdocs/kotare -t postmaster@example.org
 
 The rollup counts a day three days back, so that late reports are in.
+
+With -H the digest goes as plain text and as HTML, and -g puts the
+graphs in the HTML too; without -H it is plain text alone.  The graphs need no web server for that: without one,
+have kotare-graph write to any directory _kotare can write, such as
+/var/kotare/graphs, and give the digest the same one.
 
 Graphs on the web
 =================

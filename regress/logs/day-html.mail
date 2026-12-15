@@ -1,0 +1,97 @@
+exit 0
+args: -oi -- postmaster@example.com
+To: postmaster@example.com
+Subject: kotare digest to 2026-11-28T12:00:00Z
+Auto-Submitted: auto-generated
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="=_kotare_1290303184.a"
+
+--=_kotare_1290303184.a
+Content-Type: text/plain; charset=us-ascii
+
+kotare digest, 2026-11-27T12:00:00Z to 2026-11-28T12:00:00Z
+
+Summary
+  1 report, 0 messages covered, for 2026-11-26T00:00:00Z to 2026-11-26T23:59:59Z
+  DKIM pass: 1 report
+
+By header From domain
+  None.
+
+Largest foreign sources
+  None.
+
+Largest forwarded sources
+  None.
+
+TLS
+  example.com: 120 successful sessions, 3 failed
+  example.com failures, certificate-expired: 3
+
+Problems
+  None.
+
+Forwarded mail with no report
+  0 messages
+
+Silent reporters
+  old.example, last report 2026-11-10T06:00:00Z
+
+Reports not verified
+  None.
+
+Own-mail signatures
+  None.
+
+--=_kotare_1290303184.a
+Content-Type: text/html; charset=us-ascii
+Content-Transfer-Encoding: quoted-printable
+
+<!DOCTYPE html>
+<html><head><meta charset=3D"us-ascii">
+<meta name=3D"viewport" content=3D"width=3Ddevice-width">
+<title>kotare digest, 2026-11-27T12:00:00Z to 2026-11-28T12:00:00Z</title><=
+/head>
+<body style=3D"margin:0;padding:12px;color:#222;font-family:-apple-system,H=
+elvetica,Arial,sans-serif;font-size:15px;line-height:1.4">
+<div style=3D"max-width:40em;margin:0 auto">
+<h1 style=3D"font-size:20px;margin:0">kotare digest</h1>
+<p style=3D"margin:2px 0;color:#666">2026-11-27T12:00:00Z to 2026-11-28T12:=
+00:00Z</p>
+<h2 style=3D"font-size:17px;margin:20px 0 6px;border-bottom:1px solid #ccc"=
+>Summary</h2>
+<p style=3D"margin:4px 0">1 report, 0 messages covered, for 2026-11-26T00:0=
+0:00Z to 2026-11-26T23:59:59Z</p>
+<p style=3D"margin:4px 0">DKIM pass: 1 report</p>
+<h2 style=3D"font-size:17px;margin:20px 0 6px;border-bottom:1px solid #ccc"=
+>By header From domain</h2>
+<p style=3D"margin:4px 0">None.</p>
+<h2 style=3D"font-size:17px;margin:20px 0 6px;border-bottom:1px solid #ccc"=
+>Largest foreign sources</h2>
+<p style=3D"margin:4px 0">None.</p>
+<h2 style=3D"font-size:17px;margin:20px 0 6px;border-bottom:1px solid #ccc"=
+>Largest forwarded sources</h2>
+<p style=3D"margin:4px 0">None.</p>
+<h2 style=3D"font-size:17px;margin:20px 0 6px;border-bottom:1px solid #ccc"=
+>TLS</h2>
+<p style=3D"margin:4px 0">example.com: 120 successful sessions, 3 failed</p=
+>
+<p style=3D"margin:4px 0">example.com failures, certificate-expired: 3</p>
+<h2 style=3D"font-size:17px;margin:20px 0 6px;border-bottom:1px solid #ccc"=
+>Problems</h2>
+<p style=3D"margin:4px 0">None.</p>
+<h2 style=3D"font-size:17px;margin:20px 0 6px;border-bottom:1px solid #ccc"=
+>Forwarded mail with no report</h2>
+<p style=3D"margin:4px 0">0 messages</p>
+<h2 style=3D"font-size:17px;margin:20px 0 6px;border-bottom:1px solid #ccc"=
+>Silent reporters</h2>
+<p style=3D"margin:4px 0">old.example, last report 2026-11-10T06:00:00Z</p>
+<h2 style=3D"font-size:17px;margin:20px 0 6px;border-bottom:1px solid #ccc"=
+>Reports not verified</h2>
+<p style=3D"margin:4px 0">None.</p>
+<h2 style=3D"font-size:17px;margin:20px 0 6px;border-bottom:1px solid #ccc"=
+>Own-mail signatures</h2>
+<p style=3D"margin:4px 0">None.</p>
+</div></body></html>
+
+--=_kotare_1290303184.a--
