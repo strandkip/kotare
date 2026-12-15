@@ -14,7 +14,12 @@ set to 2026-11-28T12:00:00Z.
                   (TC-C03) and in syslog form (TC-C07)
   empty.digest    the digest a month later, with nothing in the window
                   (TC-C04)
-  day.mail        the last day's digest, mailed to a sendmail stub
+  week.html       the week's digest as HTML (-H)
+  day.mail        the last day's digest, mailed to a sendmail stub,
+                  as plain text and quoted-printable HTML
+  graphs.mail     the MIME structure of that digest mailed with the
+                  graphs of year.rollup (-g): text, then HTML with
+                  each SVG inline
   usage.digest    an address that looks like an option: refused
   midnight.log    reports beginning at 23:00 on the 26th and at
                   midnight on the 27th, one of them retried, and a TLS

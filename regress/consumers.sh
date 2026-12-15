@@ -114,6 +114,11 @@ consumers() {
   echo "exit $?" >>"$tmp/got"
   check "$a: digest, syslog form" logs/week.digest "$tmp/got"
 
+  # The same week as HTML, as the mailed digest carries it.
+  $digest -H -l logs/week.log >"$tmp/got" 2>&1
+  echo "exit $?" >>"$tmp/got"
+  check "$a: digest, HTML" logs/week.html "$tmp/got"
+
   # TC-C04: a window with nothing in it.
   KOTARE_NOW=2026-12-28T12:00:00Z $digest -l logs/week.log >"$tmp/got" 2>&1
   echo "exit $?" >>"$tmp/got"
@@ -192,6 +197,15 @@ STUB
       status=1
     fi
   fi
+
+  # The digest mailed with those graphs: their place in the message.
+  STUB_OUT=$tmp/mail KOTARE_SENDMAIL=$tmp/sendmail \
+      $digest -l logs/week.log -d 1 -g "$tmp/g" -t postmaster@example.com \
+      >"$tmp/got" 2>&1
+  echo "exit $?" >>"$tmp/got"
+  grep -E '^(--|Content-|MIME-|<p style=3D"margin:8px 0"><img)' \
+      "$tmp/mail" >>"$tmp/got"
+  check "$a: digest, mailed with graphs" logs/graphs.mail "$tmp/got"
   rm -rf "$tmp/g"
 
   # The same months split between the rollup log and two rotated
