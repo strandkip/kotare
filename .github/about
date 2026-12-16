@@ -1,0 +1,11 @@
+# What this repository is and where it stands, for its GitHub
+# description and topics and for https://github.com/strandkip. Keep it
+# true: change it in the same pull request as the work that changes it.
+# The keys are described in tools/profile in strandkip/conventions.
+rank: 40
+description: Reads the DMARC and SMTP TLS reports that others send about your mail, on OpenBSD, and mails you only when something needs attention.
+state: testing
+note: Complete against its specification and in daily use on real mail; still under test until its first release.
+agents: DMARC aggregate and SMTP TLS report processor for OpenBSD, run as
+agents: an smtpd delivery agent; writes a bounded event log and mails only
+agents: when something needs attention.
