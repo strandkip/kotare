@@ -131,6 +131,8 @@ The IDs in brackets are the test cases in the specification.
   o01-long-fields     fields over 1,024 bytes and a record line over
                       4,096, cut as the specification says: the DKIM
                       results go first
+  o02-empty-lists     the same, with no auth_results: the lists are
+                      -, which cannot be cut, so the other fields are
 
   a01-own-pass        signed, own, passing everything: no alert
                       (TC-A01)
