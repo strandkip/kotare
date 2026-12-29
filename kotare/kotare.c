@@ -423,7 +423,10 @@ emit(struct buf *out, const char *line, size_t n, int list1, int list2)
 			if (pass == 0 && (int)i + 1 != list1 &&
 			    (int)i + 1 != list2)
 				continue;
-			if (keep[i] > 0 && (big == nf || keep[i] > keep[big]))
+			/* A whole field of 3 bytes or fewer gets no shorter. */
+			if (keep[i] == 0 || (keep[i] <= 3 && keep[i] == len[i]))
+				continue;
+			if (big == nf || keep[i] > keep[big])
 				big = i;
 		}
 		if (big == nf) {
@@ -435,7 +438,7 @@ emit(struct buf *out, const char *line, size_t n, int list1, int list2)
 		total -= cur;
 		keep[big] = cut(f[big], len[big],
 		    cur > over + 3 ? cur - over : 3);
-		total += keep[big] + 3;
+		total += keep[big] + (keep[big] < len[big] ? 3 : 0);
 	}
 	for (i = 0; i < nf; i++) {
 		if (i > 0)
