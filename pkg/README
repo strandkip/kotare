@@ -147,8 +147,9 @@ address must come straight after -t, which takes the next word as its
 argument: "-t -H address" mails nothing.  The graphs need no web
 server: without one, have kotare-graph write to any directory _kotare
 can write, such as /var/kotare/graphs, and give the digest the same
-one.  If the -g directory is not there, the digest goes without
-graphs, and cron mails _kotare the warning.
+one.  If the -g directory does not exist, is not a directory or
+cannot be read, the digest goes without graphs, and cron mails
+_kotare the warning.
 
 Graphs on the web
 =================

@@ -662,6 +662,9 @@ if [ -n "$graphs" ]; then
 		echo "kotare-digest: $graphs: not a directory;" \
 		    "no graphs" >&2
 		graphs=
+	elif [ ! -r "$graphs" ] || [ ! -x "$graphs" ]; then
+		echo "kotare-digest: $graphs: cannot read; no graphs" >&2
+		graphs=
 	fi
 	for f in "$graphs"/*.svg; do
 		[ -f "$f" ] || continue

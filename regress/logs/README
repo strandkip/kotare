@@ -23,7 +23,8 @@ set to 2026-11-28T12:00:00Z.
                   graphs of year.rollup (-H -g): text, then HTML with
                   each SVG inline
   nographs.mail   day-html.mail with -g naming a directory that is
-                  not there: a warning, then the digest without graphs
+                  not there, or a file: a warning, then the digest
+                  without graphs
   usage.digest    an address that looks like an option, an option
                   where the address should be, or -g without -H:
                   refused

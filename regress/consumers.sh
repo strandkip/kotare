@@ -169,6 +169,17 @@ STUB
   cat "$tmp/mail" >>"$tmp/got"
   check "$a: digest, graph directory missing" logs/nographs.mail "$tmp/got"
 
+  # A file where the graph directory should be: the same.
+  : >"$tmp/nowhere"
+  STUB_OUT=$tmp/mail KOTARE_SENDMAIL=$tmp/sendmail \
+      $digest -H -l logs/week.log -d 1 -g "$tmp/nowhere" \
+      -t postmaster@example.com >"$tmp/out" 2>&1
+  echo "exit $?" >>"$tmp/out"
+  sed "s|$tmp|TMP|" "$tmp/out" >"$tmp/got"
+  cat "$tmp/mail" >>"$tmp/got"
+  rm -f "$tmp/nowhere"
+  check "$a: digest, graph directory a file" logs/nographs.mail "$tmp/got"
+
   # TC-C08: two days, with reports beginning on either side of
   # midnight, one of them retried; then the default day, three days
   # back, from the week.
