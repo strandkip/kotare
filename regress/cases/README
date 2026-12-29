@@ -134,6 +134,13 @@ The IDs in brackets are the test cases in the specification.
   o02-empty-lists     the same, with no auth_results: the lists are
                       -, which cannot be cut, so the other fields are
 
+  l01-log-two         p08's two reports with limit log 700: the first
+                      is logged and the second is too-large
+  l02-log-tls         p18's TLS report with the same limit: too-large
+  l03-many-parts      made by ../Makefile, not kept here: sixty empty
+                      XML parts and a long Message-ID: fifty
+                      unknown-format lines, then one too-large
+
   a01-own-pass        signed, own, passing everything: no alert
                       (TC-A01)
   a02-own-dkim        signed, own, DKIM fail and SPF pass: own-dkim

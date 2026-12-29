@@ -648,6 +648,10 @@ policy(struct tlsrpt *t, const struct jv *pv, const struct buf *common,
 	char		 ok[24], failed[24], n[24];
 	char		 sip[INET6_ADDRSTRLEN], rip[INET6_ADDRSTRLEN];
 
+	if (lines->len > conf.limit_log) {
+		failf(t->f, "too-large", "log");
+		return -1;
+	}
 	if (pv->type != J_OBJ) {
 		failf(t->f, "bad-value", "policies");
 		return -1;
@@ -697,6 +701,10 @@ policy(struct tlsrpt *t, const struct jv *pv, const struct buf *common,
 		return -1;
 	}
 	for (k = fd->kid; k != NULL; k = k->next) {
+		if (lines->len > conf.limit_log) {
+			failf(t->f, "too-large", "log");
+			return -1;
+		}
 		if (k->type != J_OBJ) {
 			failf(t->f, "bad-value", "policies/failure-details");
 			return -1;
@@ -759,7 +767,7 @@ tlsrpt_end(struct tlsrpt *t, struct results *r)
 	struct jparse	 j;
 	struct jv	*root;
 	const struct jv	*dr, *pols, *k;
-	struct buf	 common = { 0 }, lines = { 0 };
+	struct buf	 common = { 0 }, lines = { 0 }, none = { 0 };
 	const char	*org, *id, *contact;
 	size_t		 olen, ilen, clen, nlines = 0;
 	char		 begin[80], end[80], n[24];
@@ -814,6 +822,10 @@ tlsrpt_end(struct tlsrpt *t, struct results *r)
 	for (k = pols->kid; k != NULL; k = k->next)
 		if (policy(t, k, &common, &lines, &nlines) == -1)
 			goto done;
+	if (!log_room(r, &none, nlines, lines.len)) {
+		failf(t->f, "too-large", "log");
+		goto done;
+	}
 
 	buf_adds(&r->out, "report");
 	buf_add(&r->out, common.p, common.len);

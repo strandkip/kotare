@@ -18,7 +18,7 @@
 .\" distribute it for any purpose without restriction. The disclaimer
 .\" above applies to it too.
 .\"
-.Dd $Mdocdate: November 28 2026 $
+.Dd $Mdocdate: December 29 2026 $
 .Dt KOTARE 8
 .Os
 .Sh NAME
@@ -72,6 +72,12 @@ address, unchanged but for a leading
 header field, unless
 .Ic no forward
 is set.
+.It
+No more than 50 parts of a message that fail to parse are logged; one
+more
+.Sq parsefail
+line, too-large, says that there were others, and the rest of the
+message is not read.
 .It
 If a report part failed to parse and
 .Ic quarantine

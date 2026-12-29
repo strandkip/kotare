@@ -25,6 +25,7 @@
 /* Default limits, which kotare.conf(5) can change. */
 #define LIMIT_MESSAGE	(16UL * 1024 * 1024)
 #define LIMIT_PART	(64UL * 1024 * 1024)
+#define LIMIT_LOG	(8UL * 1024 * 1024)
 #define LIMIT_MAX	(1024UL * 1024 * 1024)
 
 #define CONF_FILE	"/etc/kotare.conf"
@@ -38,6 +39,7 @@
 #define LINE_MAX_K	4096	/* bytes in one line, newline included */
 #define VALUE_MAX	4096	/* raw bytes kept of one XML value */
 #define MIME_DEPTH	8
+#define FAILS_MAX	50	/* parsefail lines from one message */
 
 struct buf {
 	char	*p;
@@ -59,6 +61,8 @@ struct fail {
 struct results {
 	struct buf	 out;		/* report and record lines */
 	struct buf	 fails;		/* parsefail lines */
+	int		 nfails;	/* parse failures, logged or not */
+	size_t		 logged;	/* log bytes taken by out, at most */
 	int		 reports;	/* report-like parts seen */
 	const char	*verdict;	/* DKIM verdict of the message */
 	char		 sdomain[256];	/* its signing domain or "" */
@@ -122,6 +126,7 @@ struct conf {
 	char		 *ping;
 	size_t		  limit_message;
 	size_t		  limit_part;
+	size_t		  limit_log;
 };
 
 extern struct conf	 conf;
@@ -171,6 +176,8 @@ void	*xmalloc(size_t);
 char	*xstrdup(const char *);
 void	 failf(struct fail *, const char *, const char *, ...)
 	    __attribute__((__format__ (printf, 3, 4)));
+void	 parsefail(struct results *, const char *, const char *);
+int	 log_room(struct results *, const struct buf *, size_t, size_t);
 
 /* One header field: name and body, continuation lines included. */
 struct hfield {

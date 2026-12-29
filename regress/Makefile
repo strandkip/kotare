@@ -66,9 +66,25 @@ out/f07-too-large.eml:
 	      printf "%063d\n", i \
 	}' >$@
 
-parse: kotare out/f07-too-large.eml
+# l03: sixty parts said to be XML, each empty, and a long Message-ID.
+out/l03-many-parts.eml:
+	mkdir -p out
+	awk 'BEGIN { \
+	    printf "From: Example Reporter <dmarc@reporter.example>\n"; \
+	    printf "Message-ID: <"; \
+	    for (i = 0; i < 3000; i++) \
+	      printf "%d", i % 10; \
+	    printf "@reporter.example>\nMIME-Version: 1.0\n"; \
+	    printf "Content-Type: multipart/mixed; boundary=b\n\n"; \
+	    for (i = 0; i < 60; i++) \
+	      printf "--b\nContent-Type: text/xml\n\n\n"; \
+	    printf "--b--\n" \
+	}' >$@
+
+parse: kotare out/f07-too-large.eml out/l03-many-parts.eml
 	sh run.sh ./kotare $(CONF) $(KEYS) corpus corpus/*.eml
-	sh run.sh ./kotare $(CONF) $(KEYS) cases cases/*.eml out/f07-too-large.eml
+	sh run.sh ./kotare $(CONF) $(KEYS) cases cases/*.eml out/f07-too-large.eml \
+	    out/l03-many-parts.eml
 
 confcheck: kotare
 	sh conf.sh ./kotare

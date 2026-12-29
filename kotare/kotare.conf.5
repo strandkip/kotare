@@ -18,7 +18,7 @@
 .\" distribute it for any purpose without restriction. The disclaimer
 .\" above applies to it too.
 .\"
-.Dd $Mdocdate: November 28 2026 $
+.Dd $Mdocdate: December 29 2026 $
 .Dt KOTARE.CONF 5
 .Os
 .Sh NAME
@@ -129,6 +129,12 @@ The largest message
 reads, and the most it decompresses from one message, in bytes or with
 a K, M or G suffix, at most 1G.
 The defaults are 16M and 64M.
+.It Ic limit log Ar size
+The most that the reports in one message may add to the event log.
+A report that would go over it is logged as a
+.Sq parsefail
+line, too-large, instead.
+The default is 8M, some tens of thousands of records.
 .El
 .Pp
 Paths must be absolute.

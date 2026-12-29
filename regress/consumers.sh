@@ -290,6 +290,80 @@ STUB
   (cd "$tmp/g" && ls -A && cksum *) >>"$tmp/got"
   check "$a: graph, rotated" logs/year.graph "$tmp/got"
   rm -rf "$tmp/g" "$tmp/rot"
+
+  # One report that names a great many things, all of them long, and the
+  # operator's domain among them: no list is over twenty, or a line of
+  # text over 500 characters, and what is left out is counted.
+  awk 'BEGIN {
+    OFS = "\t"
+    long = "x"
+    while (length(long) < 230)
+      long = long "x"
+    v = "kotare/1" OFS "2026-11-27T12:00:00Z"
+    p = OFS "2026-11-26T00:00:00Z" OFS "2026-11-26T23:59:59Z" OFS
+    for (i = 101; i <= 160; i++) {
+      r = "c" i OFS "dmarc" OFS "org" i long OFS "id" p
+      print v, "report", r "a@b.example", "x", "none", "-", "-", "r", "r",
+        1, "none", "-"
+      print v, "record", r "192.0.2.25", i, "none", "pass", "pass",
+        "d" i long, "-", "-", "s" i "/" long "/pass", "-", "own"
+      r = "t" i OFS "tlsrpt" OFS "org" i long OFS "id" p
+      print v, "tls", r "sts", "t" i long, "-", i, i
+      print v, "tlsfail", r "t" i long, "why" i long, "-", "-", "-", i
+      print v, "alert", "c" i, "rule", "a@b.example", "alert" i
+      print v, "rejected", "c" i, "dkim-fail", long, 1, long long long,
+        "a@b.example"
+      print "kotare/1", "2026-01-01T12:00:00Z", "report", "o" i, "dmarc",
+        "silent" i long, "id" p "a@b.example", "x", "none", "-", "-", "r",
+        "r", 0, "none", "-"
+    }
+    print v, "record", "c", "dmarc", "org", "id" p "192.0.2.25", 1000,
+      "none", "pass", "pass", "example.com", "-", "-", "-", "-", "own"
+  }' >"$tmp/flood.log"
+  $digest -l "$tmp/flood.log" >"$tmp/flood" 2>&1
+  awk '
+    function check() {
+      if (n > 44)
+        print "section of " n " lines: " s
+    }
+    length($0) > 500 { print "line of " length($0) " characters" }
+    $0 == "" { check(); getline; s = $0; n = 0; next }
+    { n++ }
+    /^  and [0-9]+ more$/ || / more before these$/ { print s ": " $0 }
+    /example\.com  .* 1000 / { print "the operator is listed" }
+    END { check() }' "$tmp/flood" >"$tmp/got"
+  check "$a: digest, a great many names" logs/flood.digest "$tmp/got"
+
+  # The same in the graphs: twenty domains, own mail first, and a name
+  # too long for a file is left out.  The next run removes what it no
+  # longer draws, and nothing else.
+  awk 'BEGIN {
+    OFS = "\t"
+    long = "x"
+    while (length(long) < 240)
+      long = long "x"
+    z = 0 OFS 0
+    for (i = 130; i > 100; i--)
+      print "kotare-rollup/1", "2026-11-2" i % 7, "d" i ".example", 9, z, z,
+        z, z, z, 0, 0, 0
+    print "kotare-rollup/1", "2026-11-20", long, 9, z, z, z, z, z, 0, 0, 0
+    print "kotare-rollup/1", "2026-11-20", "own.example", 1, 1, 1, 1, 1, 0,
+      0, 1, 1, 0, 0, 0, 1, 1
+  }' >"$tmp/flood.rollup"
+  mkdir "$tmp/g"
+  echo mine >"$tmp/g/mine-dmarc.svg"
+  $graph -i "$tmp/flood.rollup" -o "$tmp/g" >"$tmp/got" 2>&1
+  echo "exit $?" >>"$tmp/got"
+  (cd "$tmp/g" && ls -A && grep more index.html) >>"$tmp/got"
+  grep -v 'd12.\.example' "$tmp/flood.rollup" >"$tmp/flood.2"
+  $graph -i "$tmp/flood.2" -o "$tmp/g" >>"$tmp/got" 2>&1
+  echo "exit $?" >>"$tmp/got"
+  sed '/own\.example/!d' "$tmp/flood.rollup" >"$tmp/flood.3"
+  $graph -i "$tmp/flood.3" -o "$tmp/g" >>"$tmp/got" 2>&1
+  echo "exit $?" >>"$tmp/got"
+  (cd "$tmp/g" && ls -A) >>"$tmp/got"
+  check "$a: graph, a great many domains" logs/flood.graph "$tmp/got"
+  rm -rf "$tmp/g"
 }
 
 consumers awk

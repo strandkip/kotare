@@ -236,6 +236,8 @@ record_end(struct dmarc *d)
 	field_add(&d->recs, d->spf.p, d->spf.len);
 	buf_addc(&d->recs, '\n');
 	d->nrecs++;
+	if (d->recs.len > conf.limit_log)
+		stop(d, "too-large", "log");
 }
 
 static void
@@ -469,6 +471,11 @@ dmarc_end(struct dmarc *d, struct results *r)
 	field_add(&common, d->v[F_ID].p, d->v[F_ID].len);
 	field_adds(&common, begin);
 	field_adds(&common, end);
+	if (!log_room(r, &common, d->nrecs, d->recs.len)) {
+		failf(d->f, "too-large", "log");
+		buf_free(&common);
+		return -1;
+	}
 
 	buf_adds(out, "report");
 	buf_add(out, common.p, common.len);

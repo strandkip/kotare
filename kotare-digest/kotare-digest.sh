@@ -168,6 +168,7 @@ BEGIN {
 !kept() { next }
 $3 == "report" && $2 <= now {
 	org = $6
+	nreports[org]++
 	if (!(org in lastreport) || $2 > lastreport[org])
 		lastreport[org] = $2
 }
@@ -194,7 +195,6 @@ $3 == "record" {
 	else
 		dayfail[day] += c
 	d = tolower($15)
-	dom[d] = 1
 	dmsg[d] += c
 	if ($13 == "pass" || $14 == "pass")
 		ddmarc[d] += c
@@ -212,13 +212,15 @@ $3 == "record" {
 			if (m != 3)
 				continue
 			r = p[3] == "pass" || p[3] == "fail" ? p[3] : "other"
-			sig[$6 ", " p[1] "/" p[2]] = 1
-			sigc[$6 ", " p[1] "/" p[2], r] += c
+			k = short($6, 64) ", " short(p[1], 64) "/" \
+			    short(p[2], 64)
+			sig[k] += c
+			sigc[k, r] += c
 		}
 	}
 }
 $3 == "tls" {
-	tlsdom[$11] = 1
+	tlsdom[$11] += $13 + $14
 	tlsok[$11] += $13
 	tlsfail[$11] += $14
 	anytls = 1
@@ -261,6 +263,38 @@ function head(t) {
 function line(t) {
 	print "L\t  " t
 }
+# Names come from reports, so none is shown longer than n characters, and
+# no list is longer than twenty.
+function short(s, n) {
+	return length(s) > n ? substr(s, 1, n - 3) "..." : s
+}
+function earlier(n, what) {
+	if (n > 20)
+		line(what ": " (n - 20) " more before these")
+}
+function more(n) {
+	if (n > 0)
+		line("and " n " more")
+}
+# Put in keep the twenty keys of cnt with the largest counts, then the
+# first by name, and return how many are left out.
+function pick(cnt, keep,   k, n, i, best) {
+	for (k in keep)
+		delete keep[k]
+	n = 0
+	for (k in cnt)
+		n++
+	for (i = 1; i <= 20 && i <= n; i++) {
+		best = ""
+		for (k in cnt)
+			if (!(k in keep) && (best == "" ||
+			    cnt[k] + 0 > cnt[best] + 0 ||
+			    (cnt[k] + 0 == cnt[best] + 0 && k "" < best "")))
+				best = k
+		keep[best] = 1
+	}
+	return n > 20 ? n - 20 : 0
+}
 
 # The twenty largest sources of a class, most messages first, then by
 # address.  Picked by selection: there are seldom many.
@@ -291,6 +325,7 @@ function top(class,   k, s, n, i, j, best, key, cnt, used, f) {
 		}
 		used[best] = 1
 		split(key[best], f, "\t")
+		f[2] = short(f[2], 64)
 		printf "R\t  %8d  %-39s %-24s %s\t%s\t%d\t%s\t%s\n", cnt[best],
 		    f[1], f[2], f[3], f[1], cnt[best], f[2], f[3]
 	}
@@ -332,10 +367,11 @@ END {
 	head("By header From domain")
 	w = 6
 	nd = 0
-	for (d in dom) {
+	left = pick(dmsg, keep)
+	for (d in keep) {
 		nd++
-		if (length(d) > w)
-			w = length(d)
+		if (length(short(d, 64)) > w)
+			w = length(short(d, 64))
 	}
 	if (nd == 0)
 		line("None.")
@@ -344,17 +380,19 @@ END {
 		    "\tmessages\tDMARC\tDKIM\tSPF\town\tforwarded\tforeign\n",
 		    "domain", "messages", "DMARC", "DKIM", "SPF", "own",
 		    "forwarded", "foreign"
-	for (d in dom)
+	for (d in keep)
 		printf "R\t  %-" w "s %9d %5s %5s %5s %9d %9d %9d" \
-		    "\t%s\t%d\t%s\t%s\t%s\t%d\t%d\t%d\n", d, dmsg[d],
+		    "\t%s\t%d\t%s\t%s\t%s\t%d\t%d\t%d\n",
+		    short(d, 64), dmsg[d],
 		    pct(ddmarc[d], dmsg[d]), pct(ddkim[d], dmsg[d]),
 		    pct(dspf[d], dmsg[d]), dclass[d, "own"],
 		    dclass[d, "forwarded"], dclass[d, "foreign"],
-		    d, dmsg[d], pct(ddmarc[d], dmsg[d]),
+		    short(d, 64), dmsg[d], pct(ddmarc[d], dmsg[d]),
 		    pct(ddkim[d], dmsg[d]), pct(dspf[d], dmsg[d]),
 		    dclass[d, "own"], dclass[d, "forwarded"],
 		    dclass[d, "foreign"] | "sort"
 	close("sort")
+	more(left)
 
 	head("Largest foreign sources")
 	top("foreign")
@@ -364,17 +402,21 @@ END {
 	head("TLS")
 	if (!anytls)
 		line("No TLS reports.")
-	for (d in tlsdom)
-		printf "L\t  %s: %s, %s failed\n", d,
+	left = pick(tlsdom, keep)
+	for (d in keep)
+		printf "L\t  %s: %s, %s failed\n", short(d, 64),
 		    plural(tlsok[d], "successful session", "successful sessions"),
 		    tlsfail[d] | "sort"
 	close("sort")
-	for (k in tlstype) {
+	more(left)
+	left = pick(tlstype, keep)
+	for (k in keep) {
 		split(k, s, "\t")
-		printf "L\t  %s failures, %s: %d\n", s[1], s[2],
-		    tlstype[k] | "sort"
+		printf "L\t  %s failures, %s: %d\n", short(s[1], 64),
+		    short(s[2], 64), tlstype[k] | "sort"
 	}
 	close("sort")
+	more(left)
 
 	head("Problems")
 	if (!problems)
@@ -382,53 +424,67 @@ END {
 	for (r in failreason)
 		printf "L\t  parsefail %s: %d\n", r, failreason[r] | "sort"
 	close("sort")
-	for (i = 1; i <= nrejected; i++) {
+	# The latest twenty of each.
+	earlier(nrejected, "rejected")
+	for (i = nrejected > 20 ? nrejected - 19 : 1; i <= nrejected; i++) {
 		split(rejected[i], f, "\t")
 		line(sprintf("rejected %s, %s, signed by %s, Message-ID %s",
-		    f[2], f[5], f[6], f[8]))
+		    f[2], f[5], short(f[6], 64), short(f[8], 200)))
 	}
-	for (i = 1; i <= nalerts; i++) {
+	earlier(nalerts, "alert")
+	for (i = nalerts > 20 ? nalerts - 19 : 1; i <= nalerts; i++) {
 		split(alerts[i], f, "\t")
-		line(sprintf("alert %s, %s, to %s", f[2], f[7], f[6]))
+		line(sprintf("alert %s, %s, to %s", f[2], short(f[7], 400),
+		    f[6]))
 	}
 
 	head("Forwarded mail with no report")
 	line(plural(noreport + 0, "message", "messages"))
+	left = 0
 	for (i = 1; i <= noreport; i++) {
 		split(nr[i], f, "\t")
 		n = split(f[9], a, "@")
-		if (n == 2 && (tolower(a[2]) in reporterdom))
-			line(sprintf("%s from %s, Message-ID %s", f[2], f[9],
-			    f[8]))
+		if (n == 2 && (tolower(a[2]) in reporterdom) && ++left <= 20)
+			line(sprintf("%s from %s, Message-ID %s", f[2],
+			    short(f[9], 100), short(f[8], 200)))
 	}
+	more(left - 20)
 
 	head("Silent reporters")
+	# Those with the most reports in the log, if there are many.
 	any = 0
 	for (o in lastreport)
 		if (lastreport[o] < quiet) {
-			printf "L\t  %s, last report %s\n", o,
-			    lastreport[o] | "sort"
+			silent[o] = nreports[o]
 			any = 1
 		}
+	left = pick(silent, keep)
+	for (o in keep)
+		printf "L\t  %s, last report %s\n", short(o, 64),
+		    lastreport[o] | "sort"
 	close("sort")
+	more(left)
 	if (!any)
 		line("None.")
 
 	head("Reports not verified")
 	any = 0
-	for (k in badverdict) {
+	left = pick(badverdict, keep)
+	for (k in keep) {
 		split(k, s, SUBSEP)
-		printf "L\t  %s: %s %s\n", s[1],
+		printf "L\t  %s: %s %s\n", short(s[1], 64),
 		    plural(badverdict[k], "report", "reports"), s[2] | "sort"
 		any = 1
 	}
 	close("sort")
+	more(left)
 	if (!any)
 		line("None.")
 
 	head("Own-mail signatures")
 	any = 0
-	for (k in sig) {
+	left = pick(sig, keep)
+	for (k in keep) {
 		t = sprintf("%s: %d pass, %d fail", k, sigc[k, "pass"],
 		    sigc[k, "fail"])
 		if (sigc[k, "other"] > 0)
@@ -437,6 +493,7 @@ END {
 		any = 1
 	}
 	close("sort")
+	more(left)
 	if (!any)
 		line("None.")
 }
@@ -610,12 +667,18 @@ if [ -n "$graphs" ]; then
 		*[!A-Za-z0-9._-]*) continue ;;
 		esac
 		echo "$n"
-	done | sort >"$tmp/svgs"
+	done | sort >"$tmp/allsvgs"
+	# As many as kotare-graph draws: twenty domains, three each.
+	sed -n '1,60p' "$tmp/allsvgs" >"$tmp/svgs"
 fi
 cp "$tmp/records" "$tmp/hrecords"
 if [ -s "$tmp/svgs" ]; then
 	printf 'H\tGraphs\n' >>"$tmp/hrecords"
 	sed 's/^/I	/' "$tmp/svgs" >>"$tmp/hrecords"
+	sed '1,60d' "$tmp/allsvgs" | awk 'END {
+		if (NR > 0)
+			print "L\t  and " NR " more"
+	}' >>"$tmp/hrecords"
 fi
 
 if [ -z "$to" ]; then

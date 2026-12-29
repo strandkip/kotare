@@ -270,8 +270,9 @@ BEGIN {
 }
 $1 != "kotare-rollup/1" || NF < 15 { next }
 $2 !~ /^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]$/ { next }
-# Domains become file names: nothing that could leave the directory.
-$3 !~ /^[a-z0-9][a-z0-9.-]*$/ || length($3) > 253 { next }
+# Domains become file names: nothing that could leave the directory, and
+# room in 255 bytes for what is put before and after.
+$3 !~ /^[a-z0-9][a-z0-9.-]*$/ || length($3) > 200 { next }
 {
 	dn = civil(substr($2, 1, 4) + 0, substr($2, 6, 2) + 0,
 	    substr($2, 9, 2) + 0)
@@ -285,6 +286,8 @@ $3 !~ /^[a-z0-9][a-z0-9.-]*$/ || length($3) > 253 { next }
 	v4[d, dn] = $4 + 0
 	v5[d, dn] = $5 + 0
 	v8[d, dn] = $8 + 0
+	own[d] += $8
+	msgs[d] += $4 + $14 + $15
 	v16[d, dn] = $16 + 0
 	v17[d, dn] = $17 + 0
 	v15[d, dn] = $15 + 0
@@ -295,7 +298,30 @@ $3 !~ /^[a-z0-9][a-z0-9.-]*$/ || length($3) > 253 { next }
 	if ($15 > max15[d])
 		max15[d] = $15 + 0
 }
+# Whether domain a comes before b in the choice of what to draw: most own
+# mail first, then most of anything, then by name.
+function before(a, b) {
+	if (own[a] != own[b])
+		return own[a] > own[b]
+	if (msgs[a] != msgs[b])
+		return msgs[a] > msgs[b]
+	return a < b
+}
 END {
+	# Reports can name any number of domains.  Twenty are drawn.
+	for (i = 1; i <= 20 && ndoms > 20; i++) {
+		for (j = i + 1; j <= ndoms; j++)
+			if (before(doms[j], doms[i])) {
+				t = doms[i]
+				doms[i] = doms[j]
+				doms[j] = t
+			}
+	}
+	left = 0
+	if (ndoms > 20) {
+		left = ndoms - 20
+		ndoms = 20
+	}
 	for (i = 2; i <= ndoms; i++)
 		for (j = i; j > 1 && doms[j - 1] > doms[j]; j--) {
 			t = doms[j]
@@ -359,6 +385,8 @@ END {
 			printf " height=\"240\" alt=\"%s: TLS\"></p>\n", d >f
 		}
 	}
+	if (left > 0)
+		printf "<p>And %d more, not drawn.</p>\n", left >f
 	printf "</body>\n</html>\n" >f
 	close(f)
 	for (i = 1; i <= nfiles; i++)
@@ -374,3 +402,17 @@ KOTARE_GRAPH_DIR=$dir KOTARE_GRAPH_PART=$part \
 while read -r f; do
 	mv -f "$dir/$part$f" "$dir/$f" || exit 1
 done <"$dir/${part}list"
+
+# Remove what the last run drew and this one did not, and remember what
+# this one drew.  Nothing else in the directory is touched.
+if [ -f "$dir/.kotare-graph.files" ]; then
+	sort "$dir/${part}list" >"$tmp/new"
+	sort "$dir/.kotare-graph.files" | comm -23 - "$tmp/new" |
+	    while read -r f; do
+		case $f in
+		*/*) ;;
+		?*-dmarc.svg|?*-own.svg|?*-tls.svg) rm -f "$dir/$f" ;;
+		esac
+	done
+fi
+mv -f "$dir/${part}list" "$dir/.kotare-graph.files"
