@@ -142,9 +142,14 @@ rollup daily, the graphs after it, and the digest once a week.
 The rollup counts a day three days back, so that late reports are in.
 
 With -H the digest goes as plain text and as HTML, and -g puts the
-graphs in the HTML too; without -H it is plain text alone.  The graphs need no web server for that: without one,
-have kotare-graph write to any directory _kotare can write, such as
-/var/kotare/graphs, and give the digest the same one.
+graphs in the HTML too; without -H it is plain text alone.  The
+address must come straight after -t, which takes the next word as its
+argument: "-t -H address" mails nothing.  The graphs need no web
+server: without one, have kotare-graph write to any directory _kotare
+can write, such as /var/kotare/graphs, and give the digest the same
+one.  If the -g directory does not exist, is not a directory or
+cannot be read, the digest goes without graphs, and cron mails
+_kotare the warning.
 
 Graphs on the web
 =================

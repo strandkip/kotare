@@ -87,6 +87,10 @@ hyphens and underscores, in order of name, up to sixty.
 In the mail they travel as parts of the message, shown in place;
 on standard output the HTML names the files.
 Some mail readers do not show SVG.
+If
+.Ar directory
+does not exist, is not a directory or cannot be read, the digest
+goes without graphs, with a warning on standard error.
 .It Fl l Ar log
 Read
 .Ar log
@@ -167,6 +171,17 @@ The event log.
 In the crontab of a user who can read the log, every Monday:
 .Bd -literal -offset indent
 0 7 * * 1 /usr/local/sbin/kotare-digest -t postmaster@example.com
+.Ed
+.Pp
+The same as HTML too, with the graphs that
+.Xr kotare-graph 8
+drew earlier that morning.
+The address must follow
+.Fl t
+directly:
+.Bd -literal -offset indent
+45 0 * * * /usr/local/sbin/kotare-graph -o /var/kotare/graphs
+0 7 * * 1 /usr/local/sbin/kotare-digest -H -g /var/kotare/graphs -t postmaster@example.com
 .Ed
 .Sh SEE ALSO
 .Xr kotare 8 ,
