@@ -18,7 +18,7 @@
 .\" distribute it for any purpose without restriction. The disclaimer
 .\" above applies to it too.
 .\"
-.Dd $Mdocdate: November 28 2026 $
+.Dd $Mdocdate: December 29 2026 $
 .Dt KOTARE-GRAPH 8
 .Os
 .Sh NAME
@@ -58,7 +58,16 @@ Every file is written under a temporary name in
 and renamed into place once all are written, so a web server never
 serves half a graph.
 Domains whose names hold anything but lower-case letters, digits, dots
-and hyphens are left out.
+and hyphens, or are over 200 characters, are left out.
+Anyone can send a report naming any number of domains, so twenty are
+drawn: those with the most own mail, then the most mail of any kind.
+.Pa index.html
+says how many more there were.
+Graphs that the last run drew and this one did not are removed;
+.Pa .kotare-graph.files
+in
+.Ar directory
+lists them from one run to the next.
 .Pp
 The options are as follows:
 .Bl -tag -width Ds

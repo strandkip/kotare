@@ -89,6 +89,18 @@ read_message(struct message *m)
 }
 
 /*
+ * Drop what emit() would cut from a field that goes into every parsefail
+ * line, before it is encoded for each.  The byte or two over FIELD_MAX
+ * are what tell emit() that it is cut.
+ */
+static void
+shorten(struct buf *b)
+{
+	if (b->len > FIELD_MAX + 2)
+		b->len = FIELD_MAX + 2;
+}
+
+/*
  * The copy identifier is the first 16 hex digits of the SHA-256 of
  * the Message-ID field body, or of the whole message if it has none.
  * The Message-ID and From fields are found here too, for parsefail and
@@ -109,6 +121,7 @@ identify(struct message *m)
 		SHA256((unsigned char *)m->p, m->len, md);
 	for (i = 0; i < 8; i++)
 		snprintf(m->copy + 2 * i, 3, "%02x", md[i]);
+	shorten(&m->msgid);
 
 	if (header_get(m->p, hl, "From", &m->from)) {
 		buf_addc(&m->from, '\0');
@@ -118,6 +131,7 @@ identify(struct message *m)
 			m->from.len = gt - lt - 1;
 		} else
 			m->from.len--;
+		shorten(&m->from);
 	}
 }
 

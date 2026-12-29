@@ -122,8 +122,6 @@ sink_write(struct sink *s, const unsigned char *p, size_t n)
 static void
 sink_close(struct sink *s)
 {
-	struct buf	*b = &s->r->fails;
-
 	if (s->state == SNIFF && s->required)
 		sink_failf(s, "unknown-format", "empty");
 	if (s->state == DMARC && s->f.reason == NULL &&
@@ -136,12 +134,8 @@ sink_close(struct sink *s)
 		dmarc_free(s->x);
 	if (s->t != NULL)
 		tlsrpt_free(s->t);
-	if (s->f.reason != NULL) {
-		buf_adds(b, "parsefail");
-		field_adds(b, s->f.reason);
-		field_adds(b, s->f.detail);
-		buf_addc(b, '\n');
-	}
+	if (s->f.reason != NULL)
+		parsefail(s->r, s->f.reason, s->f.detail);
 }
 
 static void
@@ -371,16 +365,14 @@ unzip(const unsigned char *p, size_t n, struct results *r)
 		if (s.state == DMARC || s.state == TLSRPT ||
 		    s.state == FAILED)
 			found++;
+		if (r->nfails > FAILS_MAX)
+			goto out;
 	}
 	if (found == 0)
 		failf(&f, "unknown-format", "no report in zip");
 out:
-	if (f.reason != NULL) {
-		buf_adds(&r->fails, "parsefail");
-		field_adds(&r->fails, f.reason);
-		field_adds(&r->fails, f.detail);
-		buf_addc(&r->fails, '\n');
-	}
+	if (f.reason != NULL)
+		parsefail(r, f.reason, f.detail);
 }
 
 /* Unpack one report-like MIME part, already decoded. */

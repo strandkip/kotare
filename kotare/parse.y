@@ -55,6 +55,7 @@ static unsigned int	 seen;		/* settings given so far */
 #define SEEN_PING	0x10
 #define SEEN_LIMIT_MSG	0x20
 #define SEEN_LIMIT_PART	0x40
+#define SEEN_LIMIT_LOG	0x80
 
 int	 yylex(void);
 int	 yyparse(void);
@@ -153,6 +154,10 @@ statement	: DOMAIN STRING			{ add_domain($2); }
 		| LIMIT PART STRING {
 			once(SEEN_LIMIT_PART, "limit part");
 			set_limit(&conf.limit_part, $3);
+		}
+		| LIMIT LOG STRING {
+			once(SEEN_LIMIT_LOG, "limit log");
+			set_limit(&conf.limit_log, $3);
 		}
 		;
 
@@ -519,6 +524,7 @@ conf_read(const char *file)
 	memset(&conf, 0, sizeof(conf));
 	conf.limit_message = LIMIT_MESSAGE;
 	conf.limit_part = LIMIT_PART;
+	conf.limit_log = LIMIT_LOG;
 	conf.logfile = xstrdup(LOG_FILE);
 	conf.facility = xstrdup("local3");
 	conf.tag = xstrdup("kotare");

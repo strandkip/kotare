@@ -18,7 +18,7 @@
 .\" distribute it for any purpose without restriction. The disclaimer
 .\" above applies to it too.
 .\"
-.Dd $Mdocdate: November 28 2026 $
+.Dd $Mdocdate: December 29 2026 $
 .Dt KOTARE-DIGEST 8
 .Os
 .Sh NAME
@@ -83,7 +83,7 @@ add to the HTML the graphs that
 drew in
 .Ar directory :
 each SVG file there whose name holds only letters, digits, dots,
-hyphens and underscores, in order of name.
+hyphens and underscores, in order of name, up to sixty.
 In the mail they travel as parts of the message, shown in place;
 on standard output the HTML names the files.
 Some mail readers do not show SVG.
@@ -108,6 +108,13 @@ Without
 the mail is plain text alone.
 .El
 .Pp
+Names in a report are whatever its sender wrote, so no list is longer
+than twenty.
+Those with the most messages, sessions or reports are kept,
+whatever order they are listed in, and the digest says how many more
+there were.
+Long names are cut short.
+.Pp
 The digest has these sections, in this order:
 .Bl -tag -width Ds
 .It Summary
@@ -123,7 +130,7 @@ The twenty source addresses with the most messages in each class.
 Successful and failed sessions for each policy domain, and failures by
 result type.
 .It Problems
-Parse failures by reason, and every rejected and alert line.
+Parse failures by reason, and the latest rejected and alert lines.
 .It Forwarded mail with no report
 A count, and each message whose From domain is that of a reporter seen
 in the period: a reporter's mail that kotare could not read.

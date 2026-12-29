@@ -298,6 +298,8 @@ multipart(const char *p, size_t n, const char *bd, int depth,
 				if (walk(p + start, end - start, depth + 1,
 				    r, f) == -1)
 					return -1;
+				if (r->nfails > FAILS_MAX)
+					return 0;
 			}
 			if (close)
 				return 0;
@@ -346,16 +348,9 @@ mime_parse(const char *p, size_t n, struct results *r)
 	struct fail	f = { 0 };
 
 	if (walk(p, n, 0, r, &f) == -1) {
-		buf_adds(&r->fails, "parsefail");
-		field_adds(&r->fails, f.reason);
-		field_adds(&r->fails, f.detail);
-		buf_addc(&r->fails, '\n');
+		parsefail(r, f.reason, f.detail);
 		return;
 	}
-	if (r->reports == 0) {
-		buf_adds(&r->fails, "parsefail");
-		field_adds(&r->fails, "no-report");
-		field_adds(&r->fails, NULL);
-		buf_addc(&r->fails, '\n');
-	}
+	if (r->reports == 0)
+		parsefail(r, "no-report", NULL);
 }

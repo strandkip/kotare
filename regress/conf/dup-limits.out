@@ -1,2 +1,3 @@
 dup-limits.conf:3: limit message given more than once
 dup-limits.conf:5: limit part given more than once
+dup-limits.conf:7: limit log given more than once
