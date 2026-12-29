@@ -364,6 +364,23 @@ STUB
   (cd "$tmp/g" && ls -A) >>"$tmp/got"
   check "$a: graph, a great many domains" logs/flood.graph "$tmp/got"
   rm -rf "$tmp/g"
+
+  # The digest attaches sixty graphs and counts the rest.
+  mkdir "$tmp/many"
+  i=100
+  while [ $i -lt 170 ]; do
+    echo '<svg/>' >"$tmp/many/d$i.example-dmarc.svg"
+    i=$((i + 1))
+  done
+  $digest -H -l logs/week.log -g "$tmp/many" >"$tmp/html" 2>&1
+  {
+    awk '{ n += gsub(/src="[^"]*-dmarc[.]svg"/, "") }
+      END { print "graphs " n }' "$tmp/html"
+    awk '/and 10 more/ { print "and 10 more" }' "$tmp/html"
+  } >"$tmp/got"
+  printf 'graphs 60\nand 10 more\n' >"$tmp/want"
+  check "$a: digest, a great many graphs" "$tmp/want" "$tmp/got"
+  rm -rf "$tmp/many"
 }
 
 consumers awk
