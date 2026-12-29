@@ -656,9 +656,12 @@ awk "$TEXT_AWK" "$tmp/records" >"$tmp/digest" || exit 1
 # out, as they go into headers.
 : >"$tmp/svgs"
 if [ -n "$graphs" ]; then
+	# The digest matters more than its graphs: without the directory
+	# it goes without them, and says so.
 	if [ ! -d "$graphs" ]; then
-		echo "kotare-digest: $graphs: not a directory" >&2
-		exit 1
+		echo "kotare-digest: $graphs: not a directory;" \
+		    "no graphs" >&2
+		graphs=
 	fi
 	for f in "$graphs"/*.svg; do
 		[ -f "$f" ] || continue
