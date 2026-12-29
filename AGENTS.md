@@ -40,7 +40,9 @@ digest, daily rollups and SVG graphs.
   is written: its reports together may add `limit log` to the event log
   (8M by default), it logs 50 parse failures and no more, and every
   list in the digest, and the graphs, stop at twenty and count the
-  rest.  A new list or a new kind of line needs its limit too.
+  rest.  The one exception is parse failures by reason, since the
+  reasons are kotare's own words.  A new list or a new kind of line
+  needs its limit too.
 - Alignment: d= and the From domain are equal, or one is a subdomain of
   the other.  Microsoft signs as notification.microsoft.com for From
   microsoft.com.

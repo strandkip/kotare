@@ -162,7 +162,7 @@ log_room(struct results *r, const struct buf *common, size_t n, size_t len)
 	want = len + (unsigned long long)(n + 1) * (common->len + 64);
 	if (want > (unsigned long long)(n + 1) * LINE_MAX_K)
 		want = (unsigned long long)(n + 1) * LINE_MAX_K;
-	if (want > conf.limit_log - r->logged)
+	if (r->logged > conf.limit_log || want > conf.limit_log - r->logged)
 		return 0;
 	r->logged += want;
 	return 1;
